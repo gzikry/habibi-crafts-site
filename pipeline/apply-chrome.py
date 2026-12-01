@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from chrome import SCRIPT_V, footer, nav, tracker_scripts, trust
+from chrome import SCRIPT_V, bump_tracker_versions, footer, nav, tracker_scripts, trust
 from storefront import share_image_alt
 from root import site_dir
 
@@ -81,6 +81,7 @@ def refresh(path, prefix=''):
             html = html.replace(marker, tags + '\n' + marker, 1)
         else:
             html = html.replace('</head>', tags + '\n</head>', 1)
+    html = bump_tracker_versions(html)
     path.write_text(html)
     print('chrome', path.name)
 

@@ -724,7 +724,7 @@ write(
     <h2>Orders</h2>
     <p>Checkout is not open. We are not collecting payment details, accounts, or customer lists.</p>
     <h2>Analytics</h2>
-    <p>We use Plausible to see aggregate page views. It does not use marketing cookies, and we do not show a cookie banner because we are not setting those cookies.</p>
+    <p>We use Google Analytics 4 to understand how the site is used. It sets cookies and collects usage data such as pages viewed, device, and approximate location.</p>
     <h2>Ads and lists</h2>
     <p>There are no ads on this site. We do not sell lists. We do not have a customer list to sell.</p>
     <h2>Changes</h2>

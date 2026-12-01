@@ -8,8 +8,8 @@ BASE = 'https://habibicraftsco.com'
 # is type=module. A deferred classic script cannot load it.
 SCRIPT_V = {
     'styles.css': '37',
-    'public-config.js': '11',
-    'analytics.js': '11',
+    'public-config.js': '12',
+    'analytics.js': '12',
     'bag.js': '18',
     'checkout.js': '21',
     'spin.js': '11',
@@ -147,6 +147,23 @@ def output_dir(default):
     if '--out' in sys.argv:
         return Path(sys.argv[sys.argv.index('--out') + 1])
     return default
+
+
+def bump_tracker_versions(html):
+    for name in ('public-config.js', 'analytics.js'):
+        version = SCRIPT_V[name]
+        needle = name + '?v='
+        start = 0
+        while True:
+            at = html.find(needle, start)
+            if at < 0:
+                break
+            end = at + len(needle)
+            while end < len(html) and html[end].isdigit():
+                end += 1
+            html = html[:at] + needle + version + html[end:]
+            start = at + len(needle) + len(version)
+    return html
 
 
 def tracker_scripts(prefix='', defer_config=False):
