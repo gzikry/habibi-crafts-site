@@ -114,6 +114,24 @@ describe('public flags stay off and invent no secrets', () => {
     assert.equal(sandbox.plausible.q[0][0], 'Signup');
   });
 
+  it('every html page loads deferred analytics.js', () => {
+    const files = readdirSync(join(root, 'site'), { recursive: true })
+      .map((name) => String(name))
+      .filter((name) => name.endsWith('.html'));
+    for (const name of ['404.html', 'baby.html', 'aprons.html']) {
+      assert.equal(files.includes(name), true, name);
+    }
+    for (const name of files) {
+      const page = read(`site/${name}`);
+      assert.match(page, /<script defer src="(?:\.\.\/|\/)?analytics\.js\?v=\d+"><\/script>/, name);
+      const refreshAt = page.indexOf('http-equiv="refresh"');
+      if (refreshAt !== -1) {
+        assert.match(page, /http-equiv="refresh" content="0;/, name);
+        assert.ok(refreshAt < page.indexOf('analytics.js'), name);
+      }
+    }
+  });
+
   it('homepage JSON-LD names this shop', () => {
     const page = read('site/index.html');
     assert.match(page, /"@type":\["OnlineStore","Organization"\]/);
