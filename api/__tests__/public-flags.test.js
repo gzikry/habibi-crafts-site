@@ -113,7 +113,12 @@ describe('public flags stay off and invent no secrets', () => {
   function runAnalytics(config, hostname, extras = {}) {
     const scripts = [];
     const store = { ...(extras.storage || {}) };
-    const jar = { ...(extras.cookies || {}) };
+    const jar = Object.entries(extras.cookies || {}).map(([name, value]) => ({
+      name,
+      value,
+      domain: null,
+      secure: extras.https === true
+    }));
     const cookieWrites = [];
     const buttons = extras.buttons || [];
     const statuses = extras.statuses || [];
@@ -157,16 +162,26 @@ describe('public flags stay off and invent no secrets', () => {
         return [];
       },
       get cookie() {
-        return Object.entries(jar).map(([key, value]) => `${key}=${value}`).join('; ');
+        return jar.map((item) => `${item.name}=${item.value}`).join('; ');
       },
       set cookie(value) {
         cookieWrites.push(String(value));
         const parts = String(value).split(';').map((part) => part.trim());
         const pair = parts[0].split('=');
         const name = pair[0];
+        const domainPart = parts.find((part) => /^domain=/i.test(part));
+        const domain = domainPart ? domainPart.slice('domain='.length) : null;
+        const secure = parts.some((part) => /^secure$/i.test(part));
         const dead = parts.slice(1).some((part) => /^expires=Thu, 01 Jan 1970/i.test(part));
-        if (dead) delete jar[name];
-        else jar[name] = pair.slice(1).join('=');
+        if (dead) {
+          for (let i = jar.length - 1; i >= 0; i -= 1) {
+            if (jar[i].name === name && jar[i].domain === domain && jar[i].secure === secure) {
+              jar.splice(i, 1);
+            }
+          }
+        } else {
+          jar.push({ name, value: pair.slice(1).join('='), domain, secure });
+        }
       }
     };
     vm.runInContext(read('site/analytics.js'), sandbox);
@@ -270,38 +285,45 @@ describe('public flags stay off and invent no secrets', () => {
 
   it('cookie choices turns analytics off, disables gtag, and clears the cookies', () => {
     const id = 'G-JB4HYEKKWY';
-    const button = choiceButton();
-    const status = choiceButton();
-    const { sandbox, scripts, store, jar, cookieWrites } = runAnalytics({
-      CHECKOUT_ENABLED: false,
-      ADSENSE_ENABLED: false,
-      ADSENSE_PUBLISHER_ID: '',
-      GA_MEASUREMENT_ID: id
-    }, 'www.habibicraftsco.com', {
-      buttons: [button],
-      statuses: [status],
-      cookies: { _ga: 'GA1.1.abc', _ga_JB4HYEKKWY: 'GS1.1.def' }
-    });
-    assert.equal(scripts.some((el) => String(el.src).includes('id=' + id)), true);
-    assert.equal(button.textContent, 'Analytics');
-    assert.equal(status.textContent, 'Analytics on');
-    assert.equal(button.getAttribute('aria-pressed'), 'true');
-    sandbox.habibiTrack('Signup');
-    const eventsBefore = [...sandbox.dataLayer].filter((entry) => entry[0] === 'event').length;
-    assert.doesNotThrow(() => button.click());
-    assert.equal(store['habibi-analytics'], 'optout');
-    assert.equal(sandbox['ga-disable-' + id], true);
-    assert.equal(jar._ga, undefined);
-    assert.equal(jar._ga_JB4HYEKKWY, undefined);
-    assert.equal(cookieWrites.some((line) => line.startsWith('_ga=') && line.includes('domain=.habibicraftsco.com') && line.includes('Secure')), true);
-    assert.equal(cookieWrites.some((line) => line.startsWith('_ga=') && line.includes('domain=www.habibicraftsco.com') && !line.includes('Secure')), true);
-    assert.equal(cookieWrites.some((line) => line.includes('_ga_JB4HYEKKWY=') && line.includes('domain=.habibicraftsco.com') && !line.includes('Secure')), true);
-    assert.equal(Object.keys(jar).length, 0);
-    assert.equal(status.textContent, 'Analytics off');
-    assert.equal(button.textContent, 'Analytics');
-    sandbox.habibiTrack('Signup');
-    assert.equal([...sandbox.dataLayer].filter((entry) => entry[0] === 'event').length, eventsBefore);
-    assert.equal(scripts.filter((el) => String(el.src).includes('googletagmanager.com')).length, 1);
+    const hostOnlyDelete = (line, name, secure) => line.startsWith(`${name}=`)
+      && line.includes('path=/')
+      && /expires=Thu, 01 Jan 1970/i.test(line)
+      && !/domain=/i.test(line)
+      && line.includes('Secure') === secure;
+    for (const https of [false, true]) {
+      const button = choiceButton();
+      const status = choiceButton();
+      const { sandbox, scripts, store, jar, cookieWrites } = runAnalytics({
+        CHECKOUT_ENABLED: false,
+        ADSENSE_ENABLED: false,
+        ADSENSE_PUBLISHER_ID: '',
+        GA_MEASUREMENT_ID: id
+      }, 'www.habibicraftsco.com', {
+        buttons: [button],
+        statuses: [status],
+        https,
+        cookies: { _ga: 'GA1.1.abc', _ga_JB4HYEKKWY: 'GS1.1.def' }
+      });
+      const label = https ? 'https' : 'http';
+      assert.equal(scripts.some((el) => String(el.src).includes('id=' + id)), true, label);
+      assert.equal(button.textContent, 'Analytics', label);
+      assert.equal(status.textContent, 'Analytics on', label);
+      assert.equal(button.getAttribute('aria-pressed'), 'true', label);
+      sandbox.habibiTrack('Signup');
+      const eventsBefore = [...sandbox.dataLayer].filter((entry) => entry[0] === 'event').length;
+      assert.doesNotThrow(() => button.click(), label);
+      assert.equal(store['habibi-analytics'], 'optout', label);
+      assert.equal(sandbox['ga-disable-' + id], true, label);
+      assert.equal(jar.length, 0, label);
+      for (const name of ['_ga', '_ga_JB4HYEKKWY']) {
+        assert.equal(cookieWrites.some((line) => hostOnlyDelete(line, name, false)), true, `${label} ${name} plain`);
+        assert.equal(cookieWrites.some((line) => hostOnlyDelete(line, name, true)), true, `${label} ${name} secure`);
+      }
+      assert.equal(cookieWrites.some((line) => line.startsWith('_ga=') && line.includes('domain=.habibicraftsco.com') && line.includes('Secure')), true, label);
+      sandbox.habibiTrack('Signup');
+      assert.equal([...sandbox.dataLayer].filter((entry) => entry[0] === 'event').length, eventsBefore, label);
+      assert.equal(scripts.filter((el) => String(el.src).includes('googletagmanager.com')).length, 1, label);
+    }
   });
 
   it('turning analytics back on clears ga-disable and loads gtag on this page', () => {
@@ -412,9 +434,8 @@ describe('public flags stay off and invent no secrets', () => {
     assert.match(page, /https:\/\/tools\.google\.com\/dlpage\/gaoptout/);
     assert.match(page, /Google Analytics 4 sets the first-party cookies named above/);
     assert.match(page, /You can turn analytics off with Cookie choices/);
-    assert.match(page, /Cookie choices is turned off and locked when your browser sends Global Privacy Control or Do Not Track/);
+    assert.match(page, /If your browser sends Global Privacy Control or Do Not Track, you're never tracked, and Cookie choices stays off and locked/);
     assert.equal((page.match(/aria-live/g) || []).length, 0);
-    assert.match(page, /Global Privacy Control or Do Not Track are never tracked/);
     assert.match(page, /data-cookie-choices/);
     assert.match(read('site/index.html'), /data-cookie-choices/);
     assert.match(read('pipeline/chrome.py'), /data-cookie-choices/);

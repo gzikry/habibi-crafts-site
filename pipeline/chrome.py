@@ -9,7 +9,7 @@ BASE = 'https://habibicraftsco.com'
 SCRIPT_V = {
     'styles.css': '39',
     'public-config.js': '12',
-    'analytics.js': '16',
+    'analytics.js': '17',
     'bag.js': '19',
     'checkout.js': '21',
     'spin.js': '11',

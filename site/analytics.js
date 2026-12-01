@@ -91,6 +91,8 @@
     var expires = 'Thu, 01 Jan 1970 00:00:00 GMT';
     names.forEach(function (name) {
       var stem = name + '=; expires=' + expires + '; path=/';
+      document.cookie = stem;
+      document.cookie = stem + '; Secure';
       [host ? '; domain=' + host : '', onShop ? '; domain=.habibicraftsco.com' : ''].forEach(function (scope) {
         if (!scope) return;
         document.cookie = stem + scope;
