@@ -125,15 +125,18 @@ describe('public flags stay off and invent no secrets', () => {
   });
 
   it('analytics.js skips Google Analytics when the measurement id is missing or invalid', () => {
-    for (const id of ['', 'UA-123', 'g-lower', 'G-']) {
-      const { sandbox, scripts } = runAnalytics({
-        ADSENSE_ENABLED: false,
-        ADSENSE_PUBLISHER_ID: '',
-        GA_MEASUREMENT_ID: id
-      });
-      assert.equal(scripts.some((el) => String(el.src).includes('googletagmanager.com')), false, String(id));
-      sandbox.habibiTrack('Signup');
-      assert.equal(sandbox.gtag, undefined, String(id));
+    const ids = ['', 'UA-123', 'G-abc', 'G-', 'G-ABC"><script>alert(1)</script>'];
+    for (const id of ids) {
+      assert.doesNotThrow(() => {
+        const { sandbox, scripts } = runAnalytics({
+          ADSENSE_ENABLED: false,
+          ADSENSE_PUBLISHER_ID: '',
+          GA_MEASUREMENT_ID: id
+        }, 'habibicraftsco.com');
+        assert.equal(scripts.some((el) => String(el.src).includes('googletagmanager.com')), false, JSON.stringify(id));
+        sandbox.habibiTrack('Signup', { q: id });
+        assert.equal(sandbox.gtag, undefined, JSON.stringify(id));
+      }, JSON.stringify(id));
     }
   });
 
