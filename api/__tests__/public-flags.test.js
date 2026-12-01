@@ -75,10 +75,11 @@ describe('public flags stay off and invent no secrets', () => {
     }
   });
 
-  function runAnalytics(config) {
+  function runAnalytics(config, hostname) {
     const scripts = [];
     const sandbox = vm.createContext({
-      HABIBI_PUBLIC_CONFIG: config
+      HABIBI_PUBLIC_CONFIG: config,
+      location: { hostname: hostname === undefined ? 'habibicraftsco.com' : hostname }
     });
     sandbox.window = sandbox;
     sandbox.document = {
@@ -136,6 +137,27 @@ describe('public flags stay off and invent no secrets', () => {
     }
   });
 
+  it('analytics.js loads Google Analytics only on the live shop host', () => {
+    const config = {
+      CHECKOUT_ENABLED: false,
+      ADSENSE_ENABLED: false,
+      ADSENSE_PUBLISHER_ID: '',
+      GA_MEASUREMENT_ID: 'G-JB4HYEKKWY'
+    };
+    for (const host of ['habibicraftsco.com', 'www.habibicraftsco.com']) {
+      const { sandbox, scripts } = runAnalytics(config, host);
+      assert.equal(scripts.some((el) => String(el.src).includes('id=G-JB4HYEKKWY')), true, host);
+      sandbox.habibiTrack('Signup');
+      assert.equal([...sandbox.dataLayer].some((entry) => entry[0] === 'event'), true, host);
+    }
+    for (const host of ['localhost', 'habibi-crafts.pages.dev']) {
+      const { sandbox, scripts } = runAnalytics(config, host);
+      assert.equal(scripts.some((el) => String(el.src).includes('googletagmanager.com')), false, host);
+      sandbox.habibiTrack('Signup');
+      assert.equal(sandbox.gtag, undefined, host);
+    }
+  });
+
   it('site files do not mention plausible', () => {
     const files = readdirSync(join(root, 'site'), { recursive: true })
       .map((name) => String(name))
@@ -148,10 +170,16 @@ describe('public flags stay off and invent no secrets', () => {
   it('privacy page describes Google Analytics 4', () => {
     const page = read('site/privacy.html');
     assert.match(page, /Google Analytics 4/);
+    assert.match(page, /_ga and _ga_JB4HYEKKWY/);
+    assert.match(page, /which last up to two years unless you clear them/);
+    assert.match(page, /retention period set in our Google Analytics account/);
     assert.match(page, /https:\/\/policies\.google\.com\/privacy/);
+    assert.match(page, /https:\/\/policies\.google\.com\/technologies\/partner-sites/);
     assert.match(page, /https:\/\/tools\.google\.com\/dlpage\/gaoptout/);
+    assert.match(page, /Google Analytics 4 sets the first-party cookies named above/);
     assert.equal(page.toLowerCase().includes('plausible'), false);
     assert.doesNotMatch(page, /no cookies|cookie-free|sets none for analytics/i);
+    assert.doesNotMatch(page, /analytics data for two years|stored for two years|keeps the analytics data for two years/i);
   });
 
   it('every html page loads deferred analytics.js', () => {
