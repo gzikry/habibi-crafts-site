@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -72,6 +73,45 @@ describe('public flags stay off and invent no secrets', () => {
         assert.match(page, /schema\.org\/OutOfStock/, name);
       }
     }
+  });
+
+  it('analytics.js injects the standard Plausible script for this domain', () => {
+    const scripts = [];
+    const sandbox = vm.createContext({
+      HABIBI_PUBLIC_CONFIG: {
+        CHECKOUT_ENABLED: false,
+        ADSENSE_ENABLED: false,
+        ADSENSE_PUBLISHER_ID: ''
+      }
+    });
+    sandbox.window = sandbox;
+    sandbox.document = {
+      createElement() {
+        const el = {
+          setAttribute(key, value) {
+            el[key] = value;
+          }
+        };
+        return el;
+      },
+      head: {
+        appendChild(el) {
+          scripts.push(el);
+        }
+      }
+    };
+    vm.runInContext(read('site/analytics.js'), sandbox);
+
+    const tracker = scripts.find((el) => String(el.src).includes('plausible.io'));
+    assert.ok(tracker);
+    assert.equal(tracker.src, 'https://plausible.io/js/script.js');
+    assert.equal(tracker['data-domain'], 'habibicraftsco.com');
+    assert.equal(scripts.some((el) => String(el.src).includes('/js/pa-')), false);
+    assert.equal(scripts.some((el) => String(el.src).includes('googlesyndication')), false);
+    assert.equal(typeof sandbox.plausible, 'function');
+    sandbox.plausible('Signup');
+    assert.equal(sandbox.plausible.q.length, 1);
+    assert.equal(sandbox.plausible.q[0][0], 'Signup');
   });
 
   it('homepage JSON-LD names this shop', () => {
