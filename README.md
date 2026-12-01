@@ -47,7 +47,7 @@ Google Analytics 4 is on with measurement ID G-JB4HYEKKWY. `site/public-config.j
 
 ### Google Analytics 4
 
-`analytics.js` loads gtag only when `location.hostname` is exactly `habibicraftsco.com` or `www.habibicraftsco.com`. A longer name, a subdomain, or a suffix does not match. On those hosts the script loads by default. Cookie choices, Global Privacy Control, and Do Not Track turn it off. `window.habibiTrack` stays a no-op until gtag is loaded. The privacy page describes the cookies and the opt-out.
+`analytics.js` loads gtag only when `location.hostname` is exactly `habibicraftsco.com` or `www.habibicraftsco.com`. A longer name, a subdomain, or a suffix does not match. On those hosts the script loads by default. Cookie choices, Global Privacy Control, and Do Not Track turn it off. Turning Cookie choices back on loads gtag on that same page. If `localStorage` is blocked, analytics stays available, and Global Privacy Control and Do Not Track are still honored. `window.habibiTrack` pushes nothing while tracking is off. The privacy page describes the cookies and the opt-out.
 
 ### Google AdSense
 

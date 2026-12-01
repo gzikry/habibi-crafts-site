@@ -9,7 +9,7 @@ BASE = 'https://habibicraftsco.com'
 SCRIPT_V = {
     'styles.css': '39',
     'public-config.js': '12',
-    'analytics.js': '15',
+    'analytics.js': '16',
     'bag.js': '19',
     'checkout.js': '21',
     'spin.js': '11',
@@ -291,9 +291,9 @@ def footer(prefix=''):
         <a href="{prefix}shipping.html">Shipping</a>
         <a href="{prefix}privacy.html">Privacy</a>
         <span class="cookie-choices-wrap">
-          <button type="button" class="cookie-choices" data-cookie-choices aria-pressed="true">Analytics</button>
-          <span class="cookie-choices-status" data-cookie-status aria-live="polite">Analytics on</span>
-          <span class="cookie-choices-reason" data-cookie-reason></span>
+          <button type="button" class="cookie-choices" id="cookie-choices" data-cookie-choices aria-pressed="true">Analytics</button>
+          <span class="cookie-choices-status" data-cookie-status>Analytics on</span>
+          <span class="cookie-choices-reason" id="cookie-choices-reason" data-cookie-reason></span>
         </span>
         <a href="{prefix}contact.html">Contact</a>
         <a href="mailto:habibicraftsco@gmail.com">Email</a>

@@ -29,7 +29,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="stylesheet" href="styles.css?v=39">
 <script src="public-config.js?v=12"></script>
-<script defer src="analytics.js?v=15"></script>
+<script defer src="analytics.js?v=16"></script>
 <script type="module" src="bag.js?v=19"></script>
 <script defer src="checkout.js?v=21"></script>
 <script defer src="app.js?v=14"></script>
@@ -104,11 +104,11 @@
     <p>Ask us what we hold about you, ask for a copy, or ask us to delete it. Reach us through the <a href="contact.html">contact page</a> and we will act on it.</p>
 
     <h2>Cookies</h2>
-    <p>Google Analytics 4 sets the first-party cookies named above. You can turn analytics off with Cookie choices. Browsers that send Global Privacy Control or Do Not Track are never tracked. If we add a cart or checkout later, it will need a session cookie to work, and this page will say so before it goes live.</p>
+    <p>Google Analytics 4 sets the first-party cookies named above. You can turn analytics off with Cookie choices. Cookie choices is turned off and locked when your browser sends Global Privacy Control or Do Not Track. Browsers that send Global Privacy Control or Do Not Track are never tracked. If we add a cart or checkout later, it will need a session cookie to work, and this page will say so before it goes live.</p>
     <p class="cookie-choices-wrap">
-      <button type="button" class="cookie-choices" data-cookie-choices aria-pressed="true">Analytics</button>
-      <span class="cookie-choices-status" data-cookie-status aria-live="polite">Analytics on</span>
-      <span class="cookie-choices-reason" data-cookie-reason></span>
+      <button type="button" class="cookie-choices" id="cookie-choices-page" data-cookie-choices aria-pressed="true">Analytics</button>
+      <span class="cookie-choices-status" data-cookie-status>Analytics on</span>
+      <span class="cookie-choices-reason" id="cookie-choices-page-reason" data-cookie-reason></span>
     </p>
 
     <h2>Changes</h2>
@@ -148,9 +148,9 @@
         <a href="shipping.html">Shipping</a>
         <a href="privacy.html">Privacy</a>
         <span class="cookie-choices-wrap">
-          <button type="button" class="cookie-choices" data-cookie-choices aria-pressed="true">Analytics</button>
-          <span class="cookie-choices-status" data-cookie-status aria-live="polite">Analytics on</span>
-          <span class="cookie-choices-reason" data-cookie-reason></span>
+          <button type="button" class="cookie-choices" id="cookie-choices" data-cookie-choices aria-pressed="true">Analytics</button>
+          <span class="cookie-choices-status" data-cookie-status>Analytics on</span>
+          <span class="cookie-choices-reason" id="cookie-choices-reason" data-cookie-reason></span>
         </span>
         <a href="contact.html">Contact</a>
         <a href="mailto:habibicraftsco@gmail.com">Email</a>

@@ -80,11 +80,15 @@ describe('public flags stay off and invent no secrets', () => {
     const el = {
       attrs: {},
       text: 'Analytics',
+      id: '',
       setAttribute(key, value) {
         this.attrs[key] = String(value);
       },
       getAttribute(key) {
         return this.attrs[key];
+      },
+      removeAttribute(key) {
+        delete this.attrs[key];
       },
       addEventListener(type, fn) {
         listeners[type] = listeners[type] || [];
@@ -95,6 +99,7 @@ describe('public flags stay off and invent no secrets', () => {
       }
     };
     Object.defineProperty(el, 'textContent', {
+      configurable: true,
       get() {
         return el.text;
       },
@@ -288,8 +293,10 @@ describe('public flags stay off and invent no secrets', () => {
     assert.equal(sandbox['ga-disable-' + id], true);
     assert.equal(jar._ga, undefined);
     assert.equal(jar._ga_JB4HYEKKWY, undefined);
-    assert.equal(cookieWrites.some((line) => line.includes('_ga=') && line.includes('domain=.habibicraftsco.com') && line.includes('Secure')), true);
-    assert.equal(cookieWrites.some((line) => line.includes('_ga_JB4HYEKKWY=') && line.includes('domain=.habibicraftsco.com') && line.includes('Secure')), true);
+    assert.equal(cookieWrites.some((line) => line.startsWith('_ga=') && line.includes('domain=.habibicraftsco.com') && line.includes('Secure')), true);
+    assert.equal(cookieWrites.some((line) => line.startsWith('_ga=') && line.includes('domain=www.habibicraftsco.com') && !line.includes('Secure')), true);
+    assert.equal(cookieWrites.some((line) => line.includes('_ga_JB4HYEKKWY=') && line.includes('domain=.habibicraftsco.com') && !line.includes('Secure')), true);
+    assert.equal(Object.keys(jar).length, 0);
     assert.equal(status.textContent, 'Analytics off');
     assert.equal(button.textContent, 'Analytics');
     sandbox.habibiTrack('Signup');
@@ -297,7 +304,7 @@ describe('public flags stay off and invent no secrets', () => {
     assert.equal(scripts.filter((el) => String(el.src).includes('googletagmanager.com')).length, 1);
   });
 
-  it('turning analytics back on forgets the opt-out and loads on the next page', () => {
+  it('turning analytics back on clears ga-disable and loads gtag on this page', () => {
     const config = {
       CHECKOUT_ENABLED: false,
       ADSENSE_ENABLED: false,
@@ -337,6 +344,7 @@ describe('public flags stay off and invent no secrets', () => {
     ]) {
       const button = choiceButton();
       const reason = choiceButton();
+      reason.id = 'cookie-choices-reason';
       const { scripts } = runAnalytics(config, 'habibicraftsco.com', {
         ...extra,
         buttons: [button],
@@ -346,8 +354,42 @@ describe('public flags stay off and invent no secrets', () => {
       assert.equal(button.disabled, true);
       assert.equal(button.getAttribute('aria-disabled'), 'true');
       assert.equal(button.textContent, 'Analytics');
+      assert.equal(button.getAttribute('aria-describedby'), 'cookie-choices-reason');
       assert.equal(reason.textContent, 'Off because your browser asks sites not to track.');
     }
+  });
+
+  it('announces the analytics state once, after the first label', () => {
+    const config = {
+      CHECKOUT_ENABLED: false,
+      ADSENSE_ENABLED: false,
+      ADSENSE_PUBLISHER_ID: '',
+      GA_MEASUREMENT_ID: 'G-JB4HYEKKWY'
+    };
+    const events = [];
+    const first = choiceButton();
+    const second = choiceButton();
+    const text = Object.getOwnPropertyDescriptor(first, 'textContent');
+    Object.defineProperty(first, 'textContent', {
+      get() {
+        return text.get.call(first);
+      },
+      set(value) {
+        events.push('text:' + value);
+        text.set.call(first, value);
+      }
+    });
+    const setAttribute = first.setAttribute.bind(first);
+    first.setAttribute = (key, value) => {
+      events.push(key + ':' + value);
+      setAttribute(key, value);
+    };
+    runAnalytics(config, 'habibicraftsco.com', { statuses: [first, second] });
+    const textAt = events.findIndex((entry) => entry.startsWith('text:Analytics'));
+    const liveAt = events.indexOf('aria-live:polite');
+    assert.ok(textAt !== -1 && textAt < liveAt);
+    assert.equal(first.getAttribute('aria-live'), 'polite');
+    assert.equal(second.getAttribute('aria-live'), undefined);
   });
 
   it('site files do not mention plausible', () => {
@@ -370,6 +412,8 @@ describe('public flags stay off and invent no secrets', () => {
     assert.match(page, /https:\/\/tools\.google\.com\/dlpage\/gaoptout/);
     assert.match(page, /Google Analytics 4 sets the first-party cookies named above/);
     assert.match(page, /You can turn analytics off with Cookie choices/);
+    assert.match(page, /Cookie choices is turned off and locked when your browser sends Global Privacy Control or Do Not Track/);
+    assert.equal((page.match(/aria-live/g) || []).length, 0);
     assert.match(page, /Global Privacy Control or Do Not Track are never tracked/);
     assert.match(page, /data-cookie-choices/);
     assert.match(read('site/index.html'), /data-cookie-choices/);

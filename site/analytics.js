@@ -78,6 +78,10 @@
     var reasons = document.querySelectorAll('[data-cookie-reason]');
     for (var r = 0; r < reasons.length; r++) {
       reasons[r].textContent = locked ? 'Off because your browser asks sites not to track.' : '';
+      if (nodes[r] && nodes[r].setAttribute) {
+        if (locked && reasons[r].id) nodes[r].setAttribute('aria-describedby', reasons[r].id);
+        else if (nodes[r].removeAttribute) nodes[r].removeAttribute('aria-describedby');
+      }
     }
   }
 
@@ -86,10 +90,12 @@
     if (validId) names.push('_ga_' + measurementId.slice(2));
     var expires = 'Thu, 01 Jan 1970 00:00:00 GMT';
     names.forEach(function (name) {
-      var base = name + '=; expires=' + expires + '; path=/; Secure';
-      document.cookie = base;
-      if (host) document.cookie = base + '; domain=' + host;
-      if (onShop) document.cookie = base + '; domain=.habibicraftsco.com';
+      var stem = name + '=; expires=' + expires + '; path=/';
+      [host ? '; domain=' + host : '', onShop ? '; domain=.habibicraftsco.com' : ''].forEach(function (scope) {
+        if (!scope) return;
+        document.cookie = stem + scope;
+        document.cookie = stem + scope + '; Secure';
+      });
     });
   }
 
@@ -120,6 +126,10 @@
 
   bindChoices();
   paintChoices();
+  if (document.querySelectorAll) {
+    var live = document.querySelectorAll('[data-cookie-status]');
+    if (live.length && live[0].setAttribute) live[0].setAttribute('aria-live', 'polite');
+  }
 
   var publisher = String(cfg.ADSENSE_PUBLISHER_ID || '').trim();
   var adsOn = cfg.ADSENSE_ENABLED === true && /^ca-pub-\d+$/.test(publisher);
