@@ -14,18 +14,24 @@
     return script;
   }
 
-  window.habibiTrack = function (event, params) {
-    if (typeof window.gtag !== 'function') return;
-    window.gtag('event', event, params);
-  };
-
   var host = window.location && String(window.location.hostname || '').toLowerCase();
   var onShop = host === 'habibicraftsco.com' || host === 'www.habibicraftsco.com';
   var measurementId = String(cfg.GA_MEASUREMENT_ID || '').trim();
   var validId = /^G-[A-Z0-9]+$/.test(measurementId);
   var nav = window.navigator || {};
   var gpc = nav.globalPrivacyControl === true;
-  var dnt = String(nav.doNotTrack || '') === '1';
+
+  function trackSignal(value) {
+    var text = String(value == null ? '' : value).toLowerCase();
+    return text === '1' || text === 'yes';
+  }
+
+  var dnt = trackSignal(nav.doNotTrack) || trackSignal(window.doNotTrack) || trackSignal(nav.msDoNotTrack);
+
+  window.habibiTrack = function (event, params) {
+    if (!trackingOn() || typeof window.gtag !== 'function') return;
+    window.gtag('event', event, params);
+  };
 
   function optedOut() {
     try {
@@ -39,7 +45,8 @@
     return onShop && validId && !gpc && !dnt && !optedOut();
   }
 
-  if (trackingOn()) {
+  function loadGtag() {
+    if (!validId || typeof window.gtag === 'function') return;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () {
       window.dataLayer.push(arguments);
@@ -49,13 +56,28 @@
     loadScript('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId));
   }
 
+  if (trackingOn()) loadGtag();
+
   function paintChoices() {
     if (!document.querySelectorAll) return;
     var on = trackingOn();
+    var locked = gpc || dnt;
     var nodes = document.querySelectorAll('[data-cookie-choices]');
     for (var i = 0; i < nodes.length; i++) {
-      nodes[i].textContent = on ? 'Analytics on' : 'Analytics off';
-      if (nodes[i].setAttribute) nodes[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      nodes[i].textContent = 'Analytics';
+      nodes[i].disabled = locked;
+      if (nodes[i].setAttribute) {
+        nodes[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+        nodes[i].setAttribute('aria-disabled', locked ? 'true' : 'false');
+      }
+    }
+    var statuses = document.querySelectorAll('[data-cookie-status]');
+    for (var s = 0; s < statuses.length; s++) {
+      statuses[s].textContent = on ? 'Analytics on' : 'Analytics off';
+    }
+    var reasons = document.querySelectorAll('[data-cookie-reason]');
+    for (var r = 0; r < reasons.length; r++) {
+      reasons[r].textContent = locked ? 'Off because your browser asks sites not to track.' : '';
     }
   }
 
@@ -64,7 +86,7 @@
     if (validId) names.push('_ga_' + measurementId.slice(2));
     var expires = 'Thu, 01 Jan 1970 00:00:00 GMT';
     names.forEach(function (name) {
-      var base = name + '=; expires=' + expires + '; path=/';
+      var base = name + '=; expires=' + expires + '; path=/; Secure';
       document.cookie = base;
       if (host) document.cookie = base + '; domain=' + host;
       if (onShop) document.cookie = base + '; domain=.habibicraftsco.com';
@@ -88,6 +110,8 @@
           try {
             window.localStorage.removeItem('habibi-analytics');
           } catch (err) {}
+          delete window['ga-disable-' + measurementId];
+          loadGtag();
         }
         paintChoices();
       });

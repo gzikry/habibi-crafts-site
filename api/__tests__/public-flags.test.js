@@ -79,7 +79,7 @@ describe('public flags stay off and invent no secrets', () => {
     const listeners = {};
     const el = {
       attrs: {},
-      text: 'Analytics on',
+      text: 'Analytics',
       setAttribute(key, value) {
         this.attrs[key] = String(value);
       },
@@ -111,7 +111,9 @@ describe('public flags stay off and invent no secrets', () => {
     const jar = { ...(extras.cookies || {}) };
     const cookieWrites = [];
     const buttons = extras.buttons || [];
-    const sandbox = vm.createContext({
+    const statuses = extras.statuses || [];
+    const reasons = extras.reasons || [];
+    const context = {
       HABIBI_PUBLIC_CONFIG: config,
       location: { hostname: hostname === undefined ? 'habibicraftsco.com' : hostname },
       navigator: extras.navigator || {},
@@ -126,7 +128,9 @@ describe('public flags stay off and invent no secrets', () => {
           delete store[key];
         }
       }
-    });
+    };
+    if (extras.doNotTrack !== undefined) context.doNotTrack = extras.doNotTrack;
+    const sandbox = vm.createContext(context);
     sandbox.window = sandbox;
     sandbox.document = {
       createElement() {
@@ -142,7 +146,10 @@ describe('public flags stay off and invent no secrets', () => {
         }
       },
       querySelectorAll(selector) {
-        return selector === '[data-cookie-choices]' ? buttons : [];
+        if (selector === '[data-cookie-choices]') return buttons;
+        if (selector === '[data-cookie-status]') return statuses;
+        if (selector === '[data-cookie-reason]') return reasons;
+        return [];
       },
       get cookie() {
         return Object.entries(jar).map(([key, value]) => `${key}=${value}`).join('; ');
@@ -239,12 +246,19 @@ describe('public flags stay off and invent no secrets', () => {
     const cases = [
       { navigator: { globalPrivacyControl: true } },
       { navigator: { doNotTrack: '1' } },
+      { navigator: { doNotTrack: 'yes' } },
+      { navigator: { doNotTrack: 'YES' } },
+      { navigator: { msDoNotTrack: 'Yes' } },
+      { doNotTrack: '1' },
+      { doNotTrack: 'yes' },
       { storage: { 'habibi-analytics': 'optout' } }
     ];
     for (const extra of cases) {
       const { sandbox, scripts } = runAnalytics(config, 'habibicraftsco.com', extra);
       assert.equal(scripts.some((el) => String(el.src).includes('googletagmanager.com')), false);
+      const before = sandbox.dataLayer ? sandbox.dataLayer.length : 0;
       sandbox.habibiTrack('Signup');
+      assert.equal(sandbox.dataLayer ? sandbox.dataLayer.length : 0, before);
       assert.equal(sandbox.gtag, undefined);
     }
   });
@@ -252,6 +266,7 @@ describe('public flags stay off and invent no secrets', () => {
   it('cookie choices turns analytics off, disables gtag, and clears the cookies', () => {
     const id = 'G-JB4HYEKKWY';
     const button = choiceButton();
+    const status = choiceButton();
     const { sandbox, scripts, store, jar, cookieWrites } = runAnalytics({
       CHECKOUT_ENABLED: false,
       ADSENSE_ENABLED: false,
@@ -259,19 +274,26 @@ describe('public flags stay off and invent no secrets', () => {
       GA_MEASUREMENT_ID: id
     }, 'www.habibicraftsco.com', {
       buttons: [button],
+      statuses: [status],
       cookies: { _ga: 'GA1.1.abc', _ga_JB4HYEKKWY: 'GS1.1.def' }
     });
     assert.equal(scripts.some((el) => String(el.src).includes('id=' + id)), true);
-    assert.equal(button.textContent, 'Analytics on');
+    assert.equal(button.textContent, 'Analytics');
+    assert.equal(status.textContent, 'Analytics on');
     assert.equal(button.getAttribute('aria-pressed'), 'true');
+    sandbox.habibiTrack('Signup');
+    const eventsBefore = [...sandbox.dataLayer].filter((entry) => entry[0] === 'event').length;
     assert.doesNotThrow(() => button.click());
     assert.equal(store['habibi-analytics'], 'optout');
     assert.equal(sandbox['ga-disable-' + id], true);
     assert.equal(jar._ga, undefined);
     assert.equal(jar._ga_JB4HYEKKWY, undefined);
-    assert.equal(cookieWrites.some((line) => line.includes('_ga=') && line.includes('domain=.habibicraftsco.com')), true);
-    assert.equal(cookieWrites.some((line) => line.includes('_ga_JB4HYEKKWY=') && line.includes('domain=.habibicraftsco.com')), true);
-    assert.equal(button.textContent, 'Analytics off');
+    assert.equal(cookieWrites.some((line) => line.includes('_ga=') && line.includes('domain=.habibicraftsco.com') && line.includes('Secure')), true);
+    assert.equal(cookieWrites.some((line) => line.includes('_ga_JB4HYEKKWY=') && line.includes('domain=.habibicraftsco.com') && line.includes('Secure')), true);
+    assert.equal(status.textContent, 'Analytics off');
+    assert.equal(button.textContent, 'Analytics');
+    sandbox.habibiTrack('Signup');
+    assert.equal([...sandbox.dataLayer].filter((entry) => entry[0] === 'event').length, eventsBefore);
     assert.equal(scripts.filter((el) => String(el.src).includes('googletagmanager.com')).length, 1);
   });
 
@@ -283,18 +305,49 @@ describe('public flags stay off and invent no secrets', () => {
       GA_MEASUREMENT_ID: 'G-JB4HYEKKWY'
     };
     const button = choiceButton();
+    const status = choiceButton();
     const first = runAnalytics(config, 'habibicraftsco.com', {
       buttons: [button],
+      statuses: [status],
       storage: { 'habibi-analytics': 'optout' }
     });
+    first.sandbox['ga-disable-G-JB4HYEKKWY'] = true;
     assert.equal(first.scripts.some((el) => String(el.src).includes('googletagmanager.com')), false);
-    assert.equal(button.textContent, 'Analytics off');
+    assert.equal(status.textContent, 'Analytics off');
     button.click();
     assert.equal(Object.hasOwn(first.store, 'habibi-analytics'), false);
-    assert.equal(first.scripts.some((el) => String(el.src).includes('googletagmanager.com')), false);
-    assert.equal(button.textContent, 'Analytics on');
-    const second = runAnalytics(config, 'habibicraftsco.com');
-    assert.equal(second.scripts.some((el) => String(el.src).includes('id=G-JB4HYEKKWY')), true);
+    assert.equal(first.sandbox['ga-disable-G-JB4HYEKKWY'], undefined);
+    assert.equal(first.scripts.some((el) => String(el.src).includes('id=G-JB4HYEKKWY')), true);
+    assert.equal(status.textContent, 'Analytics on');
+    assert.equal(button.textContent, 'Analytics');
+    first.sandbox.habibiTrack('Signup');
+    assert.equal([...first.sandbox.dataLayer].some((entry) => entry[0] === 'event'), true);
+  });
+
+  it('GPC and Do Not Track disable cookie choices and explain why', () => {
+    const config = {
+      CHECKOUT_ENABLED: false,
+      ADSENSE_ENABLED: false,
+      ADSENSE_PUBLISHER_ID: '',
+      GA_MEASUREMENT_ID: 'G-JB4HYEKKWY'
+    };
+    for (const extra of [
+      { navigator: { globalPrivacyControl: true } },
+      { navigator: { doNotTrack: 'yes' } }
+    ]) {
+      const button = choiceButton();
+      const reason = choiceButton();
+      const { scripts } = runAnalytics(config, 'habibicraftsco.com', {
+        ...extra,
+        buttons: [button],
+        reasons: [reason]
+      });
+      assert.equal(scripts.some((el) => String(el.src).includes('googletagmanager.com')), false);
+      assert.equal(button.disabled, true);
+      assert.equal(button.getAttribute('aria-disabled'), 'true');
+      assert.equal(button.textContent, 'Analytics');
+      assert.equal(reason.textContent, 'Off because your browser asks sites not to track.');
+    }
   });
 
   it('site files do not mention plausible', () => {

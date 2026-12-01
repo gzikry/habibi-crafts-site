@@ -27,10 +27,10 @@
 <link rel="icon" type="image/png" href="/assets/logo.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="stylesheet" href="styles.css?v=38">
+<link rel="stylesheet" href="styles.css?v=39">
 <script src="public-config.js?v=12"></script>
-<script defer src="analytics.js?v=14"></script>
-<script type="module" src="bag.js?v=18"></script>
+<script defer src="analytics.js?v=15"></script>
+<script type="module" src="bag.js?v=19"></script>
 <script defer src="checkout.js?v=21"></script>
 <script defer src="app.js?v=14"></script>
 </head>
@@ -105,7 +105,11 @@
 
     <h2>Cookies</h2>
     <p>Google Analytics 4 sets the first-party cookies named above. You can turn analytics off with Cookie choices. Browsers that send Global Privacy Control or Do Not Track are never tracked. If we add a cart or checkout later, it will need a session cookie to work, and this page will say so before it goes live.</p>
-    <p><button type="button" class="cookie-choices" data-cookie-choices>Analytics on</button></p>
+    <p class="cookie-choices-wrap">
+      <button type="button" class="cookie-choices" data-cookie-choices aria-pressed="true">Analytics</button>
+      <span class="cookie-choices-status" data-cookie-status aria-live="polite">Analytics on</span>
+      <span class="cookie-choices-reason" data-cookie-reason></span>
+    </p>
 
     <h2>Changes</h2>
     <p>If how we handle data changes, this page changes with it.</p>
@@ -143,7 +147,11 @@
         <a href="faq.html">FAQ</a>
         <a href="shipping.html">Shipping</a>
         <a href="privacy.html">Privacy</a>
-        <button type="button" class="cookie-choices" data-cookie-choices>Analytics on</button>
+        <span class="cookie-choices-wrap">
+          <button type="button" class="cookie-choices" data-cookie-choices aria-pressed="true">Analytics</button>
+          <span class="cookie-choices-status" data-cookie-status aria-live="polite">Analytics on</span>
+          <span class="cookie-choices-reason" data-cookie-reason></span>
+        </span>
         <a href="contact.html">Contact</a>
         <a href="mailto:habibicraftsco@gmail.com">Email</a>
       </div>

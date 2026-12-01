@@ -7,10 +7,10 @@ BASE = 'https://habibicraftsco.com'
 # Per-file cache keys on the live pages. bag.js is an ES module, so the tag
 # is type=module. A deferred classic script cannot load it.
 SCRIPT_V = {
-    'styles.css': '38',
+    'styles.css': '39',
     'public-config.js': '12',
-    'analytics.js': '14',
-    'bag.js': '18',
+    'analytics.js': '15',
+    'bag.js': '19',
     'checkout.js': '21',
     'spin.js': '11',
     'app.js': '14',
@@ -290,7 +290,11 @@ def footer(prefix=''):
         <a href="{prefix}faq.html">FAQ</a>
         <a href="{prefix}shipping.html">Shipping</a>
         <a href="{prefix}privacy.html">Privacy</a>
-        <button type="button" class="cookie-choices" data-cookie-choices>Analytics on</button>
+        <span class="cookie-choices-wrap">
+          <button type="button" class="cookie-choices" data-cookie-choices aria-pressed="true">Analytics</button>
+          <span class="cookie-choices-status" data-cookie-status aria-live="polite">Analytics on</span>
+          <span class="cookie-choices-reason" data-cookie-reason></span>
+        </span>
         <a href="{prefix}contact.html">Contact</a>
         <a href="mailto:habibicraftsco@gmail.com">Email</a>
       </div>
