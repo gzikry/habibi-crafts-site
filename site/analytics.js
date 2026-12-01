@@ -19,8 +19,10 @@
     window.gtag('event', event, params);
   };
 
+  var host = window.location && String(window.location.hostname || '').toLowerCase();
+  var onShop = host === 'habibicraftsco.com' || host === 'www.habibicraftsco.com';
   var measurementId = String(cfg.GA_MEASUREMENT_ID || '').trim();
-  if (/^G-[A-Z0-9]+$/.test(measurementId)) {
+  if (onShop && /^G-[A-Z0-9]+$/.test(measurementId)) {
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () {
       window.dataLayer.push(arguments);
