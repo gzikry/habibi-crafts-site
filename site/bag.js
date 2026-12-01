@@ -25,7 +25,9 @@ function boot() {
   var cleared = false;
 
   function save() {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (err) {}
     badge();
     render();
   }
@@ -236,7 +238,9 @@ function boot() {
         return { slug: line.slug, size: line.size, quantity: line.quantity };
       });
       if (cleared) state = [];
-      localStorage.setItem(KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+      } catch (err) {}
       wireAdd();
       badge();
       render();
