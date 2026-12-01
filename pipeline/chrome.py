@@ -149,11 +149,19 @@ def output_dir(default):
     return default
 
 
+def tracker_scripts(prefix='', defer_config=False):
+    v = SCRIPT_V
+    config_attrs = ' defer' if defer_config else ''
+    return '\n'.join([
+        f'<script{config_attrs} src="{prefix}public-config.js?v={v["public-config.js"]}"></script>',
+        f'<script defer src="{prefix}analytics.js?v={v["analytics.js"]}"></script>',
+    ])
+
+
 def scripts(include_spin=True, prefix=''):
     v = SCRIPT_V
     lines = [
-        f'<script src="{prefix}public-config.js?v={v["public-config.js"]}"></script>',
-        f'<script defer src="{prefix}analytics.js?v={v["analytics.js"]}"></script>',
+        tracker_scripts(prefix),
         f'<script type="module" src="{prefix}bag.js?v={v["bag.js"]}"></script>',
         f'<script defer src="{prefix}checkout.js?v={v["checkout.js"]}"></script>',
     ]

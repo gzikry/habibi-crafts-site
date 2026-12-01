@@ -2,7 +2,7 @@
 
 Static storefront for a husband-and-wife shop in California.
 
-**Status:** Multi-page storefront deployed from `main`. Checkout, Plausible, AdSense, and live ordering remain disabled.
+**Status:** Multi-page storefront deployed from `main`. Plausible analytics is on, using script.js with data-domain=habibicraftsco.com, loaded via analytics.js. Checkout, AdSense, and live ordering remain disabled.
 
 ## Public domain
 
