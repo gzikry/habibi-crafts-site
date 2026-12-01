@@ -724,7 +724,7 @@ write(
     <h2>Orders</h2>
     <p>Checkout is not open. We are not collecting payment details, accounts, or customer lists.</p>
     <h2>Analytics</h2>
-    <p>We use Google Analytics 4 to understand how the site is used. It sets first-party cookies named _ga and _ga_JB4HYEKKWY, which last up to two years unless you clear them. Google keeps the analytics data for the retention period set in our Google Analytics account.</p>
+    <p>We use Google Analytics 4 to understand how the site is used. It sets first-party cookies named _ga and _ga_JB4HYEKKWY, which last up to two years unless you clear them. You can turn analytics off with Cookie choices. Browsers that send Global Privacy Control or Do Not Track are never tracked. Google keeps the analytics data for the retention period set in our Google Analytics account.</p>
     <h2>Ads and lists</h2>
     <p>There are no ads on this site. We do not sell lists. We do not have a customer list to sell.</p>
     <h2>Changes</h2>

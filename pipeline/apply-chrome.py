@@ -59,21 +59,29 @@ def replace_element(html, marker, new):
     return html[:start] + new + html[end:]
 
 
+def replace_version(html, name, version):
+    needle = name + '?v='
+    start = 0
+    while True:
+        at = html.find(needle, start)
+        if at < 0:
+            return html
+        end = at + len(needle)
+        while end < len(html) and html[end].isdigit():
+            end += 1
+        html = html[:at] + needle + str(version) + html[end:]
+        start = at + len(needle) + len(str(version))
+
+
 def refresh(path, prefix=''):
     html = path.read_text()
     html = replace_element(html, '<header class="site-header">', nav(prefix=prefix))
     html = replace_element(html, '<div class="trust-strip"', trust(prefix))
     html = replace_element(html, '<footer class="site-footer">', footer(prefix))
-    style_v = SCRIPT_V['styles.css']
-    for old in range(18, int(style_v)):
-        html = html.replace(f'styles.css?v={old}', f'styles.css?v={style_v}')
+    html = replace_version(html, 'styles.css', SCRIPT_V['styles.css'])
     html = html.replace('Habibi Crafts Co. Mugs, tees, totes, and more.', share_image_alt)
-    checkout_v = SCRIPT_V['checkout.js']
-    for old in range(1, int(checkout_v)):
-        html = html.replace(f'checkout.js?v={old}', f'checkout.js?v={checkout_v}')
-    bag_v = SCRIPT_V['bag.js']
-    for old in range(1, int(bag_v)):
-        html = html.replace(f'bag.js?v={old}', f'bag.js?v={bag_v}')
+    html = replace_version(html, 'checkout.js', SCRIPT_V['checkout.js'])
+    html = replace_version(html, 'bag.js', SCRIPT_V['bag.js'])
     if 'analytics.js?' not in html:
         tags = tracker_scripts(prefix)
         marker = f'<script defer src="{prefix}app.js'

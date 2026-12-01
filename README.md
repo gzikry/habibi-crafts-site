@@ -47,7 +47,7 @@ Google Analytics 4 is on with measurement ID G-JB4HYEKKWY. `site/public-config.j
 
 ### Google Analytics 4
 
-`analytics.js` sends page views for that id and exposes `window.habibiTrack` for a custom event. The privacy page describes the cookies and the opt-out.
+`analytics.js` loads gtag only when `location.hostname` is exactly `habibicraftsco.com` or `www.habibicraftsco.com`. A longer name, a subdomain, or a suffix does not match. On those hosts the script loads by default. Cookie choices, Global Privacy Control, and Do Not Track turn it off. `window.habibiTrack` stays a no-op until gtag is loaded. The privacy page describes the cookies and the opt-out.
 
 ### Google AdSense
 
