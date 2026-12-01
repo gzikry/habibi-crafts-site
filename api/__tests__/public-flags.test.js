@@ -75,22 +75,17 @@ describe('public flags stay off and invent no secrets', () => {
     }
   });
 
-  it('analytics.js injects the standard Plausible script for this domain', () => {
+  function runAnalytics(config) {
     const scripts = [];
     const sandbox = vm.createContext({
-      HABIBI_PUBLIC_CONFIG: {
-        CHECKOUT_ENABLED: false,
-        ADSENSE_ENABLED: false,
-        ADSENSE_PUBLISHER_ID: ''
-      }
+      HABIBI_PUBLIC_CONFIG: config
     });
     sandbox.window = sandbox;
     sandbox.document = {
       createElement() {
-        const el = {
-          setAttribute(key, value) {
-            el[key] = value;
-          }
+        const el = { async: false };
+        el.setAttribute = (key, value) => {
+          el[key] = value;
         };
         return el;
       },
@@ -101,17 +96,62 @@ describe('public flags stay off and invent no secrets', () => {
       }
     };
     vm.runInContext(read('site/analytics.js'), sandbox);
+    return { sandbox, scripts };
+  }
 
-    const tracker = scripts.find((el) => String(el.src).includes('plausible.io'));
+  it('analytics.js loads Google Analytics 4 for the public measurement id', () => {
+    const id = 'G-JB4HYEKKWY';
+    const config = read('site/public-config.js');
+    assert.match(config, new RegExp(`GA_MEASUREMENT_ID:\\s*'${id}'`));
+    const { sandbox, scripts } = runAnalytics({
+      CHECKOUT_ENABLED: false,
+      ADSENSE_ENABLED: false,
+      ADSENSE_PUBLISHER_ID: '',
+      GA_MEASUREMENT_ID: id
+    });
+    const tracker = scripts.find((el) => String(el.src).includes('googletagmanager.com/gtag/js'));
     assert.ok(tracker);
-    assert.equal(tracker.src, 'https://plausible.io/js/script.js');
-    assert.equal(tracker['data-domain'], 'habibicraftsco.com');
-    assert.equal(scripts.some((el) => String(el.src).includes('/js/pa-')), false);
+    assert.equal(tracker.src, `https://www.googletagmanager.com/gtag/js?id=${id}`);
+    assert.equal(tracker.async, true);
     assert.equal(scripts.some((el) => String(el.src).includes('googlesyndication')), false);
-    assert.equal(typeof sandbox.plausible, 'function');
-    sandbox.plausible('Signup');
-    assert.equal(sandbox.plausible.q.length, 1);
-    assert.equal(sandbox.plausible.q[0][0], 'Signup');
+    const configured = [...sandbox.dataLayer].some((entry) => entry[0] === 'config' && entry[1] === id);
+    assert.equal(configured, true);
+    sandbox.habibiTrack('Signup', { method: 'test' });
+    const events = [...sandbox.dataLayer].filter((entry) => entry[0] === 'event');
+    assert.equal(events.length, 1);
+    assert.equal(events[0][1], 'Signup');
+    assert.equal(events[0][2].method, 'test');
+  });
+
+  it('analytics.js skips Google Analytics when the measurement id is missing or invalid', () => {
+    for (const id of ['', 'UA-123', 'g-lower', 'G-']) {
+      const { sandbox, scripts } = runAnalytics({
+        ADSENSE_ENABLED: false,
+        ADSENSE_PUBLISHER_ID: '',
+        GA_MEASUREMENT_ID: id
+      });
+      assert.equal(scripts.some((el) => String(el.src).includes('googletagmanager.com')), false, String(id));
+      sandbox.habibiTrack('Signup');
+      assert.equal(sandbox.gtag, undefined, String(id));
+    }
+  });
+
+  it('site files do not mention plausible', () => {
+    const files = readdirSync(join(root, 'site'), { recursive: true })
+      .map((name) => String(name))
+      .filter((name) => /\.(html|js|txt|xml|json|css)$/.test(name));
+    for (const name of files) {
+      assert.equal(read(`site/${name}`).toLowerCase().includes('plausible'), false, name);
+    }
+  });
+
+  it('privacy page describes Google Analytics 4', () => {
+    const page = read('site/privacy.html');
+    assert.match(page, /Google Analytics 4/);
+    assert.match(page, /https:\/\/policies\.google\.com\/privacy/);
+    assert.match(page, /https:\/\/tools\.google\.com\/dlpage\/gaoptout/);
+    assert.equal(page.toLowerCase().includes('plausible'), false);
+    assert.doesNotMatch(page, /no cookies|cookie-free|sets none for analytics/i);
   });
 
   it('every html page loads deferred analytics.js', () => {
