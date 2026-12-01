@@ -54,7 +54,8 @@ def public_config(enabled, base):
         '  ADSENSE_ENABLED: false,\n'
         "  ADSENSE_PUBLISHER_ID: '',\n"
         "  STRIPE_PUBLISHABLE_KEY: '',\n"
-        f'  CHECKOUT_API_BASE: {json.dumps(base)}\n'
+        f'  CHECKOUT_API_BASE: {json.dumps(base)},\n'
+        "  GA_MEASUREMENT_ID: 'G-JB4HYEKKWY'\n"
         '};\n'
         f'window.HABIBI_CHECKOUT_ENABLED = {flag};\n'
     )

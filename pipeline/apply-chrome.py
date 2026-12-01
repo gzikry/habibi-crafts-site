@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from chrome import SCRIPT_V, footer, nav, trust
+from chrome import SCRIPT_V, bump_tracker_versions, footer, nav, tracker_scripts, trust
 from storefront import share_image_alt
 from root import site_dir
 
@@ -74,6 +74,14 @@ def refresh(path, prefix=''):
     bag_v = SCRIPT_V['bag.js']
     for old in range(1, int(bag_v)):
         html = html.replace(f'bag.js?v={old}', f'bag.js?v={bag_v}')
+    if 'analytics.js?' not in html:
+        tags = tracker_scripts(prefix)
+        marker = f'<script defer src="{prefix}app.js'
+        if marker in html:
+            html = html.replace(marker, tags + '\n' + marker, 1)
+        else:
+            html = html.replace('</head>', tags + '\n</head>', 1)
+    html = bump_tracker_versions(html)
     path.write_text(html)
     print('chrome', path.name)
 

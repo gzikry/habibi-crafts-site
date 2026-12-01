@@ -8,8 +8,8 @@ BASE = 'https://habibicraftsco.com'
 # is type=module. A deferred classic script cannot load it.
 SCRIPT_V = {
     'styles.css': '37',
-    'public-config.js': '11',
-    'analytics.js': '11',
+    'public-config.js': '12',
+    'analytics.js': '13',
     'bag.js': '18',
     'checkout.js': '21',
     'spin.js': '11',
@@ -149,11 +149,36 @@ def output_dir(default):
     return default
 
 
+def bump_tracker_versions(html):
+    for name in ('public-config.js', 'analytics.js'):
+        version = SCRIPT_V[name]
+        needle = name + '?v='
+        start = 0
+        while True:
+            at = html.find(needle, start)
+            if at < 0:
+                break
+            end = at + len(needle)
+            while end < len(html) and html[end].isdigit():
+                end += 1
+            html = html[:at] + needle + version + html[end:]
+            start = at + len(needle) + len(version)
+    return html
+
+
+def tracker_scripts(prefix='', defer_config=False):
+    v = SCRIPT_V
+    config_attrs = ' defer' if defer_config else ''
+    return '\n'.join([
+        f'<script{config_attrs} src="{prefix}public-config.js?v={v["public-config.js"]}"></script>',
+        f'<script defer src="{prefix}analytics.js?v={v["analytics.js"]}"></script>',
+    ])
+
+
 def scripts(include_spin=True, prefix=''):
     v = SCRIPT_V
     lines = [
-        f'<script src="{prefix}public-config.js?v={v["public-config.js"]}"></script>',
-        f'<script defer src="{prefix}analytics.js?v={v["analytics.js"]}"></script>',
+        tracker_scripts(prefix),
         f'<script type="module" src="{prefix}bag.js?v={v["bag.js"]}"></script>',
         f'<script defer src="{prefix}checkout.js?v={v["checkout.js"]}"></script>',
     ]

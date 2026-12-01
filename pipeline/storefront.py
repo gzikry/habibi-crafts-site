@@ -16,7 +16,7 @@ from chrome import (
     BASE, COMING_SOON, EMAIL_US, QUESTIONS_EMAIL, SHARE_IMAGE_ALT, SHIP_LINE, THIN_PAGES,
     WANT_ONE,
     close_shop_html, esc, filter_bars, icons, json_ld, open_shop_html, orders_copy, page_close, page_open,
-    preview_requested, scripts, stylesheet,
+    preview_requested, scripts, stylesheet, tracker_scripts,
 )
 
 # Hand-written pages use this for og-share.png. Home and shop keep their own alts.
@@ -388,8 +388,33 @@ def catalog_counts(catalog):
     return counts
 
 
+def write_baby_redirect(out_dir):
+    robots = 'noindex,nofollow' if preview_requested() else 'noindex,follow'
+    tags = tracker_scripts('/', defer_config=True)
+    html = f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="0; url=onesies.html">
+<script>location.replace("onesies.html");</script>
+{tags}
+<link rel="canonical" href="{BASE}/onesies.html">
+<title>Onesies | Habibi Crafts Co</title>
+<meta name="robots" content="{robots}">
+{icons()}
+</head>
+<body>
+<p><a href="onesies.html">Shop onesies</a></p>
+</body>
+</html>
+'''
+    (out_dir / 'baby.html').write_text(html)
+
+
 def write_thin_pages(out_dir):
-    """Static-host redirect. These files stay out of the sitemap."""
+    robots = 'noindex,nofollow' if preview_requested() else 'noindex,follow'
+    tags = tracker_scripts('/', defer_config=True)
     for filename, label in THIN_PAGES:
         html = f'''<!doctype html>
 <html lang="en">
@@ -397,9 +422,11 @@ def write_thin_pages(out_dir):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(label)} | Habibi Crafts Co</title>
-<meta name="robots" content="{'noindex,nofollow' if preview_requested() else 'noindex,follow'}">
+<meta name="robots" content="{robots}">
 <meta http-equiv="refresh" content="0; url=/shop.html">
+<script>location.replace("/shop.html");</script>
 <link rel="canonical" href="{BASE}/shop.html">
+{tags}
 </head>
 <body>
 <p><a href="/shop.html">Go to the shop</a></p>
@@ -407,6 +434,7 @@ def write_thin_pages(out_dir):
 </html>
 '''
         (out_dir / filename).write_text(html)
+    write_baby_redirect(out_dir)
     print(f'{len(THIN_PAGES)} thin pages')
 
 

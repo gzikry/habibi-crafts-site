@@ -2,7 +2,7 @@
 
 Static storefront for a husband-and-wife shop in California.
 
-**Status:** Multi-page storefront deployed from `main`. Checkout, Plausible, AdSense, and live ordering remain disabled.
+**Status:** Multi-page storefront deployed from `main`. Google Analytics 4 is on with measurement ID G-JB4HYEKKWY, loaded via analytics.js. Checkout, AdSense, and live ordering remain disabled.
 
 ## Public domain
 
@@ -41,23 +41,13 @@ After DNS and HTTPS are stable (George):
 4. Request indexing for the home page and shop page.
 5. Add Bing Webmaster Tools and submit the same sitemap.
 
-## Plausible and AdSense
+## Analytics and AdSense
 
-`site/analytics.js` contains inert configuration for both services.
+Google Analytics 4 is on with measurement ID G-JB4HYEKKWY. `site/public-config.js` holds that id as `GA_MEASUREMENT_ID`. `site/analytics.js` loads `https://www.googletagmanager.com/gtag/js?id=G-JB4HYEKKWY`. AdSense stays off.
 
-### Plausible
+### Google Analytics 4
 
-After the site is added to Plausible, set:
-
-```js
-plausible: {
-  enabled: true,
-  domain: 'habibicraftsco.com',
-  scriptUrl: 'https://plausible.io/js/script.js'
-}
-```
-
-Confirm the exact script URL from the Plausible dashboard before enabling it.
+`analytics.js` sends page views for that id and exposes `window.habibiTrack` for a custom event. The privacy page describes the cookies and the opt-out.
 
 ### Google AdSense
 
