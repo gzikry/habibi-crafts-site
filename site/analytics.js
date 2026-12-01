@@ -17,11 +17,9 @@
   window.plausible = window.plausible || function () {
     (plausible.q = plausible.q || []).push(arguments);
   };
-  window.plausible.init = window.plausible.init || function (opts) {
-    plausible.o = opts || {};
-  };
-  loadScript('https://plausible.io/js/pa-dYxqxpSPSHwyCPDu6afHh.js');
-  window.plausible.init();
+  loadScript('https://plausible.io/js/script.js', {
+    'data-domain': 'habibicraftsco.com'
+  });
 
   var publisher = String(cfg.ADSENSE_PUBLISHER_ID || '').trim();
   var adsOn = cfg.ADSENSE_ENABLED === true && /^ca-pub-\d+$/.test(publisher);
