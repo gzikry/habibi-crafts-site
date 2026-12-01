@@ -43,21 +43,11 @@ After DNS and HTTPS are stable (George):
 
 ## Plausible and AdSense
 
-`site/analytics.js` contains inert configuration for both services.
+Plausible analytics is on. `site/analytics.js` loads `https://plausible.io/js/script.js` with `data-domain=habibicraftsco.com`. AdSense stays off.
 
 ### Plausible
 
-After the site is added to Plausible, set:
-
-```js
-plausible: {
-  enabled: true,
-  domain: 'habibicraftsco.com',
-  scriptUrl: 'https://plausible.io/js/script.js'
-}
-```
-
-Confirm the exact script URL from the Plausible dashboard before enabling it.
+`analytics.js` injects that script on each page and keeps the `window.plausible` queue, so a custom event can be recorded before the script loads.
 
 ### Google AdSense
 

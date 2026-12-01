@@ -397,12 +397,12 @@ def write_baby_redirect(out_dir):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="refresh" content="0; url=onesies.html">
+<script>location.replace("onesies.html");</script>
 {tags}
 <link rel="canonical" href="{BASE}/onesies.html">
 <title>Onesies | Habibi Crafts Co</title>
 <meta name="robots" content="{robots}">
 {icons()}
-<script>location.replace("onesies.html");</script>
 </head>
 <body>
 <p><a href="onesies.html">Shop onesies</a></p>
@@ -424,6 +424,7 @@ def write_thin_pages(out_dir):
 <title>{esc(label)} | Habibi Crafts Co</title>
 <meta name="robots" content="{robots}">
 <meta http-equiv="refresh" content="0; url=/shop.html">
+<script>location.replace("/shop.html");</script>
 <link rel="canonical" href="{BASE}/shop.html">
 {tags}
 </head>
