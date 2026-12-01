@@ -132,6 +132,28 @@ describe('public flags stay off and invent no secrets', () => {
     }
   });
 
+  it('redirect stubs replace location before analytics.js', () => {
+    const stubs = [
+      'aprons.html',
+      'beanies.html',
+      'coasters.html',
+      'hoodies.html',
+      'journals.html',
+      'long-sleeves.html',
+      'sweatshirts.html',
+      'youth-tees.html',
+      'baby.html'
+    ];
+    for (const name of stubs) {
+      const page = read(`site/${name}`);
+      const replaceAt = page.indexOf('<script>location.replace(');
+      const analyticsAt = page.indexOf('analytics.js');
+      assert.ok(replaceAt !== -1, name);
+      assert.ok(analyticsAt !== -1, name);
+      assert.ok(replaceAt < analyticsAt, name);
+    }
+  });
+
   it('homepage JSON-LD names this shop', () => {
     const page = read('site/index.html');
     assert.match(page, /"@type":\["OnlineStore","Organization"\]/);
