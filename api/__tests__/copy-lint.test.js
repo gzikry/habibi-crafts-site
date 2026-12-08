@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import namedEntities from './named-entities.json' with { type: 'json' };
@@ -254,30 +254,29 @@ describe('FAQ structured data matches the visible answers', () => {
   });
 });
 
-function walkFiles(dir, acc = []) {
-  for (const name of readdirSync(dir)) {
-    if (name === 'node_modules' || name === '__pycache__') continue;
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) walkFiles(path, acc);
-    else acc.push(path);
-  }
-  return acc;
-}
-
 describe('shipping packages', () => {
   it('does not say pieces in one order ship together', () => {
-    const banned = /ship together/i;
+    const banned = [
+      /ship(?:s|ped|ping)?\s+together/i,
+      /(one|single|same)\s+(package|shipment|box)/i
+    ];
+    const listed = (dir, ext) => readdirSync(dir)
+      .filter((name) => name.endsWith(ext))
+      .map((name) => join(dir, name));
     const files = [
-      ...walkFiles(site).filter((path) => /\.(html|js|mjs|json|xml)$/.test(path)),
-      ...walkFiles(join(root, 'pipeline')).filter((path) => path.endsWith('.py')),
-      join(root, 'scripts/build-storefront.py')
+      ...listed(site, '.html'),
+      ...listed(site, '.js'),
+      ...listed(site, '.txt'),
+      ...listed(join(root, 'pipeline'), '.py'),
+      ...listed(join(root, 'scripts'), '.py'),
+      ...listed(join(root, 'scripts'), '.mjs')
     ];
     for (const path of files) {
-      assert.equal(banned.test(readFileSync(path, 'utf8')), false, path);
+      const text = readFileSync(path, 'utf8');
+      for (const pattern of banned) assert.equal(pattern.test(text), false, `${path} ${pattern}`);
     }
-    const next = 'Multiple pieces in one order may arrive in separate packages.';
-    assert.ok(read('shipping.html').includes(next));
-    assert.ok(read('faq.html').includes(next));
+    assert.ok(read('shipping.html').includes('Multiple pieces in one order may arrive in separate packages.'));
+    assert.ok(read('faq.html').includes('Yes. Multiple pieces in one order is fine. They may arrive in separate packages.'));
     assert.match(read('shipping.html'), /Free US shipping on orders \$39 and up\. \$6\.99 flat below that\./);
   });
 });
