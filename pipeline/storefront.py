@@ -58,6 +58,8 @@ HAT_COLOR = {
     'habibi-crafts-hat': 'Black',
     'leaf-season-hat': 'Black',
     'make-something-hat': 'Black',
+    'dog-dad-hat': 'Stone',
+    'dog-mom-hat': 'Stone',
 }
 
 # Second PDP shot for tees, onesies, and hats. Cards and the home grid stay on the mockup.

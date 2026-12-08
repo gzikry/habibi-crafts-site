@@ -6,6 +6,14 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const APPAREL = new Set(['tees', 'hats', 'baby']);
+const MOCKUP_ONLY = new Set([
+  'cool-grandma',
+  'cookie-swap-club',
+  'yalla-bye',
+  'babys-first-christmas',
+  'dog-dad-hat',
+  'dog-mom-hat',
+]);
 const ON_MODEL_V = '2';
 const ON_MODEL_V_OVERRIDE = {
   'habibi-crafts-hat': '5',
@@ -63,6 +71,13 @@ const home = read('site/index.html');
 describe('apparel PDPs show an on-model photo second', () => {
   for (const product of catalog) {
     if (!APPAREL.has(product.category)) continue;
+    if (MOCKUP_ONLY.has(product.slug)) {
+      it(`${product.slug} stays on the mockup until there is a worn photo`, () => {
+        assert.equal(existsSync(join(root, `site/assets/on-model/${product.slug}.jpg`)), false);
+        assert.doesNotMatch(read(`site/product-${product.slug}.html`), /shot-photo/);
+        assert.doesNotMatch(read(`site/product-${product.slug}.html`), /Printful/i);
+      });
+    } else {
     it(`${product.slug} has an on-model shot after the product image`, () => {
       const file = `site/assets/on-model/${product.slug}.jpg`;
       assert.equal(existsSync(join(root, file)), true, file);
@@ -79,6 +94,7 @@ describe('apparel PDPs show an on-model photo second', () => {
       assert.doesNotMatch(photo[2], /Printful/i);
       assert.match(html, /<fieldset class="shot-switch">\s*<legend class="sr-only">Product photos<\/legend>/);
     });
+    }
 
     it(`${product.slug} cards keep the transparent product shot`, () => {
       for (const page of ['site/shop.html', `site/${CARD_PAGE[product.category]}`]) {

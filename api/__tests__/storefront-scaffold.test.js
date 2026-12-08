@@ -55,9 +55,14 @@ describe('commerce scaffold stays off and chrome is branded', () => {
   it('hat PDPs render Add to bag like other one-size products', () => {
     const catalog = JSON.parse(read('site/product-catalog.json'));
     const hats = catalog.filter((product) => product.category === 'hats');
-    assert.equal(hats.length, 3);
+    const comingSoon = new Set(['dog-dad-hat', 'dog-mom-hat']);
+    assert.equal(hats.length, 5);
     for (const product of hats) {
       const html = read(`site/product-${product.slug}.html`);
+      if (comingSoon.has(product.slug)) {
+        assert.doesNotMatch(html, /data-add-bag/, product.slug);
+        continue;
+      }
       assert.match(html, new RegExp(`data-add-bag[^>]*data-product-slug="${product.slug}"`), product.slug);
       assert.match(html, /We're not taking orders yet\. You can still add things to your bag\./, product.slug);
       assert.doesNotMatch(html, /data-size-picker/, product.slug);

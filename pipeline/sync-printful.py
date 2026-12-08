@@ -37,7 +37,7 @@ UA = ('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/120.0 Safari/537.36')
 
 # Printful catalogue product id -> storefront category
-CATEGORY = {19: 'mugs', 71: 'tees', 367: 'totes', 641: 'totes', 308: 'baby', 1: 'prints'}
+CATEGORY = {19: 'mugs', 71: 'tees', 367: 'totes', 641: 'totes', 308: 'baby', 1: 'prints', 206: 'hats'}
 
 # A product is only published to the storefront if it is on this list.
 #
@@ -55,6 +55,8 @@ PUBLISHED = {
     'halawa', 'sit-el-kul', 'early-light', 'gather-grow',
     'ya-teta', 'amoura', 'garden-gate',
     'beit-el-hobb', 'dar-el-hawa', 'starlight',
+    'dad-est-2027', 'cool-grandma', 'cookie-swap-club', 'yalla-bye',
+    'teacher-of-tiny-humans', 'babys-first-christmas', 'dog-dad-hat', 'dog-mom-hat',
 }
 
 SUFFIX = re.compile(r'[-_](mug|tee|tees|tote|onesie|baby|poster|print|wall|apparel|kitchen)$',
