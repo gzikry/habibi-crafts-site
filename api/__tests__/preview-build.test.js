@@ -24,6 +24,13 @@ function read(path) {
   return readFileSync(path, 'utf8');
 }
 
+const API_HEADERS = `https://api.habibicraftsco.com/*
+  X-Robots-Tag: noindex
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+`;
 const API_HEADER_RULES = [
   'https://api.habibicraftsco.com/*',
   'https://:project.pages.dev/*',
@@ -58,9 +65,14 @@ function ruleMatchesUrl(rule, url) {
 }
 
 function assertApiHeaders(text) {
+  assert.equal(text.trim(), API_HEADERS.trim());
+  const lines = text.split('\n');
   const rules = headerRules(text);
   assert.deepEqual(rules, API_HEADER_RULES);
   for (const rule of rules) {
+    const index = lines.findIndex((line) => line === rule);
+    assert.ok(index >= 0, rule);
+    assert.equal(lines[index + 1].trim(), 'X-Robots-Tag: noindex', rule);
     assert.equal(isPathOnly(rule), false, rule);
     assert.notEqual(rule, '/*');
     assert.notEqual(rule, '/api/*');

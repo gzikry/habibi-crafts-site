@@ -48,7 +48,7 @@ The rules are `https://api.habibicraftsco.com/*`, `https://:project.pages.dev/*`
 
 ## Set APP_ORIGIN
 
-Non-secret preview values live in `wrangler.toml` under `[env.preview.vars]`. The dashboard does not replace those file values. `APP_ORIGIN` is required. Until you set it, a preview API call fails closed and does not send Stripe or CORS at habibicraftsco.com.
+Non-secret preview values live in `wrangler.toml` under `[env.preview.vars]`. The dashboard doesn't override wrangler.toml values except APP_ORIGIN, which isn't in wrangler.toml. `APP_ORIGIN` is required. Until you set it, a preview API call fails closed and does not send Stripe or CORS at habibicraftsco.com.
 
 `APP_ORIGIN` stays `https://habibicraftsco.com`. Set it as a dashboard variable under **Settings**, then **Variables and Secrets**. Do not put it in `wrangler.toml`. Do not set it to the API host. That host is `api.habibicraftsco.com` or a `pages.dev` URL for `habibi-crafts-api`. Stripe return URLs and CORS use the shop origin, not the API host.
 
