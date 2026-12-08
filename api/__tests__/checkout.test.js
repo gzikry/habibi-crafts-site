@@ -172,6 +172,17 @@ describe('Stripe helpers', () => {
     assert.equal(body.has('line_items'), false);
     assert.equal(body.get('customer_email'), 'buyer@example.com');
     assert.equal(body.get('payment_intent_data[receipt_email]'), 'buyer@example.com');
+    assert.equal(body.get('payment_method_types[0]'), 'card');
+  });
+
+  it('restricts Checkout to cards', () => {
+    const body = encodeStripeCheckoutBody({
+      lineItems: [{ slug: 'ya-aini', name: 'Ya Aini', price: 1499, quantity: 1, size: 'default' }],
+      successUrl: 'https://habibicraftsco.com/?checkout=success',
+      cancelUrl: 'https://habibicraftsco.com/?checkout=cancelled'
+    });
+    assert.equal(body.get('payment_method_types[0]'), 'card');
+    assert.equal([...body.keys()].filter((key) => key.startsWith('payment_method_types')).length, 1);
   });
 
   it('encodes standard shipping at 3899 cents and free shipping at 3900', () => {

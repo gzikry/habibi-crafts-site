@@ -59,6 +59,9 @@ describe('preview build', () => {
 
     assert.match(read(join(outDir, 'robots.txt')), /Disallow: \//);
     assert.match(read(join(outDir, '_headers')), /X-Robots-Tag: noindex, nofollow/);
+    const apiHeaders = read(join(root, 'site/_headers'));
+    assert.match(apiHeaders, /\/\*\n {2}X-Robots-Tag: noindex\n/);
+    assert.doesNotMatch(apiHeaders, /nofollow/);
 
     const aboutSrc = read(join(root, 'site/about.html'));
     const aboutOut = read(join(outDir, 'about.html'));

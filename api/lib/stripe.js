@@ -63,6 +63,7 @@ export function shippingRateForSubtotal(subtotalCents) {
 export function encodeStripeCheckoutBody({ lineItems, successUrl, cancelUrl, customerEmail, metadata, idempotencyKey, shipping }) {
   const params = new URLSearchParams();
   params.set('mode', 'payment');
+  params.set('payment_method_types[0]', 'card');
   params.set('success_url', successUrl);
   params.set('cancel_url', cancelUrl);
   params.set('billing_address_collection', 'required');
