@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import namedEntities from './named-entities.json' with { type: 'json' };
@@ -251,5 +251,45 @@ describe('FAQ structured data matches the visible answers', () => {
       }
     }
     assert.ok(seen > 0, 'expected at least one FAQPage');
+  });
+});
+
+function walk(dir, acc = []) {
+  for (const name of readdirSync(dir)) {
+    if (name === 'node_modules' || name === '.git') continue;
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) walk(path, acc);
+    else acc.push(path);
+  }
+  return acc;
+}
+
+function normalizeSpaces(text) {
+  return text
+    .replaceAll('&nbsp;', ' ')
+    .replaceAll('&#160;', ' ')
+    .replace(/&#xa0;/gi, ' ')
+    .replaceAll('\u00A0', ' ');
+}
+
+describe('shipping packages', () => {
+  it('does not say pieces in one order ship together', () => {
+    const banned = [
+      /ship(?:s|ped|ping)?\s+together/i,
+      /(one|single|same)\s+(package|shipment|box)/i,
+      /arrive(?:s)?\s+together/i
+    ];
+    const files = [
+      ...walk(site).filter((path) => /\.(html|js|mjs|json|xml|txt)$/.test(path)),
+      ...walk(join(root, 'pipeline')).filter((path) => path.endsWith('.py')),
+      ...walk(join(root, 'scripts')).filter((path) => /\.(py|mjs)$/.test(path))
+    ];
+    for (const path of files) {
+      const text = normalizeSpaces(readFileSync(path, 'utf8'));
+      for (const pattern of banned) assert.equal(pattern.test(text), false, `${path} ${pattern}`);
+    }
+    assert.ok(read('shipping.html').includes('Multiple pieces in one order may arrive in separate packages.'));
+    assert.ok(read('faq.html').includes('Yes. Multiple pieces in one order is fine. They may arrive in separate packages.'));
+    assert.match(read('shipping.html'), /Free US shipping on orders \$39 and up\. \$6\.99 flat below that\./);
   });
 });
