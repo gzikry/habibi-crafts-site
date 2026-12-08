@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Cloudflare Pages build step.
 
-Without HABIBI_PREVIEW=1 this leaves the tree alone, so a production Pages
-build still publishes the committed site/.
+Without a preview request this leaves the committed site/ alone. A Pages
+production build (CF_PAGES=1 on main) only adds a host-scoped _headers
+file to the build output. That file is not committed.
 
-With HABIBI_PREVIEW=1 it rebuilds generated pages into --out. The default
+With a preview request it rebuilds generated pages into --out. The default
 output is site/, and that default is allowed only when CF_PAGES=1.
 """
 import json
@@ -44,6 +45,23 @@ def api_base():
     # An empty base means the browser uses its own origin. CF_PAGES_URL is the
     # deployment URL, not the alias the shopper is on, so it is not a fallback.
     return os.environ.get('CHECKOUT_API_BASE', '').strip().rstrip('/')
+
+
+# Host-scoped on purpose. A path-only rule would noindex the shop if any
+# host that publishes site/ started honoring _headers.
+API_HEADERS = (
+    'https://api.habibicraftsco.com/*\n'
+    '  X-Robots-Tag: noindex\n'
+    'https://:project.pages.dev/*\n'
+    '  X-Robots-Tag: noindex\n'
+    'https://:version.:project.pages.dev/*\n'
+    '  X-Robots-Tag: noindex\n'
+)
+
+
+def write_api_headers(out):
+    out.mkdir(parents=True, exist_ok=True)
+    (out / '_headers').write_text(API_HEADERS)
 
 
 def public_config(enabled, base):
@@ -103,7 +121,13 @@ def patch_catalog(out):
 
 def main():
     if not preview_requested():
-        print('Not a preview build. Leaving site/ unchanged.')
+        # Production Pages builds publish the committed site/ and add this
+        # file in the build output only. It is not committed under site/.
+        if os.environ.get('CF_PAGES') == '1':
+            write_api_headers(output_dir())
+            print('Wrote host-scoped _headers into the Pages output.')
+        else:
+            print('Not a preview build. Leaving site/ unchanged.')
         return
     out = output_dir()
     site = site_dir()
@@ -117,7 +141,7 @@ def main():
     patch_html(out, enabled)
     patch_catalog(out)
     (out / 'robots.txt').write_text('User-agent: *\nDisallow: /\n')
-    (out / '_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n')
+    write_api_headers(out)
     print(f'preview build wrote {out}')
 
 

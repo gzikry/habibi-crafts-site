@@ -18,7 +18,8 @@ The Stripe account is not chosen yet. Use whichever Stripe account you decide on
 3. Select **Pages**, then **Connect to Git**.
 4. Choose **GitHub** and authorize Cloudflare for the `gzikry` account if it asks.
 5. Select the repository `gzikry/habibi-crafts-site`. Do not create a second repository.
-6. Select **Begin setup**.
+6. Name the project `habibi-crafts-api`.
+7. Select **Begin setup**.
 
 ## Set the build
 
@@ -31,7 +32,11 @@ On the setup screen:
 5. Leave the root directory as the repository root.
 6. Select **Save and Deploy**.
 
-The build command does nothing on a production build of `main`. A preview build is any Cloudflare build whose `CF_PAGES_BRANCH` is not `main`, and any build with `HABIBI_PREVIEW=1`. Those builds noindex the pages.
+The project is `habibi-crafts-api`. Production branch `main`, framework preset **None**, build command `python3 pipeline/prepare-preview.py`, output directory `site`.
+
+On a production build of `main`, the command does not rebuild the shop. When Cloudflare sets `CF_PAGES=1`, it writes `_headers` into the Pages output only. That file is not in the git `site/` directory. A preview build is any Cloudflare build whose `CF_PAGES_BRANCH` is not `main`, and any build with `HABIBI_PREVIEW=1`. Those builds noindex the pages and write the same `_headers`.
+
+The rules are `https://api.habibicraftsco.com/*`, `https://:project.pages.dev/*`, and `https://:version.:project.pages.dev/*`, each with `X-Robots-Tag: noindex`. There is no `/*` rule, so `habibicraftsco.com` and `www` are not matched. Porkbun publishes every file in `site/`, which is why `_headers` stays out of that directory. The public shop is Porkbun static hosting.
 
 `functions/api` is the Pages Functions directory. You do not copy those files by hand.
 
@@ -41,19 +46,17 @@ The build command does nothing on a production build of `main`. A preview build 
 2. Cloudflare builds it as a Preview deployment. The production branch `main` is not a preview.
 3. After it finishes, copy the branch URL. It looks like `https://<branch>.<project>.pages.dev`.
 
-## Set the required preview origin
+## Set APP_ORIGIN
 
-Non-secret preview values live in `wrangler.toml` under `[env.preview.vars]`. The dashboard does not replace those file values. `APP_ORIGIN` is required. Until you set it, a preview API call fails closed and does not send Stripe or CORS at habibicraftsco.com.
+Non-secret preview values live in `wrangler.toml` under `[env.preview.vars]`. The dashboard doesn't override wrangler.toml values except APP_ORIGIN, which isn't in wrangler.toml. `APP_ORIGIN` is required. Until you set it, a preview API call fails closed and does not send Stripe or CORS at habibicraftsco.com.
 
-1. Open `wrangler.toml`.
-2. Under `[env.preview.vars]`, add `APP_ORIGIN` set to the preview origin from the deployment, with no trailing slash.
-3. Commit that line and push the preview branch so the next build picks it up.
+`APP_ORIGIN` stays `https://habibicraftsco.com`. Set it as a dashboard variable under **Settings**, then **Variables and Secrets**. Do not put it in `wrangler.toml`. Do not set it to the API host. That host is `api.habibicraftsco.com` or a `pages.dev` URL for `habibi-crafts-api`. Stripe return URLs and CORS use the shop origin, not the API host.
 
-`CHECKOUT_API_BASE` can stay empty. The preview build fills the browser config from `CF_PAGES_URL`, which exists only while the build is running.
+`CHECKOUT_API_BASE` can stay empty. An empty value stays empty. The preview build does not copy `CF_PAGES_URL` into it. The browser then uses its own origin.
 
 ## Add the secrets
 
-In the Pages project, open **Settings**, then **Environment variables**. Add only these names to **Preview**, with **Encrypt** turned on. Do not put them in `wrangler.toml`, in `site/`, or in this document.
+In the Pages project, open **Settings**, then **Variables and Secrets**. Add only these names to **Preview**, with **Encrypt** turned on. Do not put them in `wrangler.toml`, in `site/`, or in this document.
 
 | Name | Where the value comes from |
 | --- | --- |
@@ -161,7 +164,7 @@ Every other product, and every held hat, shows **Coming soon** and stays `OutOfS
 
 Do this only when you want `api.habibicraftsco.com`. Checkout on the public site still stays off until you say otherwise.
 
-1. In Porkbun, open the DNS records for `habibicraftsco.com`.
-2. Add a CNAME record. Set the host to `api`. Set the answer to `<project>.pages.dev`.
-3. In Cloudflare Pages, open **Custom domains** and add `api.habibicraftsco.com`.
-4. When you are ready to sell on the public site, set production `CHECKOUT_API_BASE` and `APP_ORIGIN` to `https://api.habibicraftsco.com` and follow the go-live list in `PRODUCTION.md`.
+1. In Cloudflare Pages, open the project `habibi-crafts-api`, then **Custom domains**, and add `api.habibicraftsco.com` first.
+2. In Porkbun, open the DNS records for `habibicraftsco.com`.
+3. Add a CNAME record. Set the host to `api`. Set the answer to `habibi-crafts-api.pages.dev`.
+4. When you are ready to sell on the public site, set `CHECKOUT_API_BASE` to `https://api.habibicraftsco.com`. Leave `APP_ORIGIN` at `https://habibicraftsco.com`. `CHECKOUT_ENABLED` and `PRINTFUL_CONFIRM_ORDERS` stay `false` until you say otherwise. Follow the go-live list in `PRODUCTION.md`.

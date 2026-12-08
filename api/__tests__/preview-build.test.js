@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { saleOpen } from '../lib/catalog.js';
 import { execFile, execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -24,18 +24,101 @@ function read(path) {
   return readFileSync(path, 'utf8');
 }
 
+const API_HEADERS = `https://api.habibicraftsco.com/*
+  X-Robots-Tag: noindex
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+`;
+const API_HEADER_RULES = [
+  'https://api.habibicraftsco.com/*',
+  'https://:project.pages.dev/*',
+  'https://:version.:project.pages.dev/*'
+];
+
+function headerRules(text) {
+  return text.split('\n').filter((line) => line && !line.startsWith('#') && !/^\s/.test(line));
+}
+
+function isPathOnly(rule) {
+  return rule.startsWith('/');
+}
+
+function ruleMatchesUrl(rule, url) {
+  if (isPathOnly(rule) || !rule.startsWith('https://')) return true;
+  const rest = rule.slice('https://'.length);
+  const slash = rest.indexOf('/');
+  const hostPattern = slash === -1 ? rest : rest.slice(0, slash);
+  const pathPattern = slash === -1 ? '/*' : rest.slice(slash);
+  const target = new URL(url);
+  const hostSource = hostPattern
+    .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+    .replaceAll(':version', '[^.]+')
+    .replaceAll(':project', '[^.]+');
+  if (!new RegExp(`^${hostSource}$`).test(target.host)) return false;
+  if (pathPattern === '/*') return true;
+  const pathSource = pathPattern
+    .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+    .replaceAll('\\*', '.*');
+  return new RegExp(`^${pathSource}$`).test(target.pathname);
+}
+
+function assertApiHeaders(text) {
+  assert.equal(text.trim(), API_HEADERS.trim());
+  const lines = text.split('\n');
+  const rules = headerRules(text);
+  assert.deepEqual(rules, API_HEADER_RULES);
+  for (const rule of rules) {
+    const index = lines.findIndex((line) => line === rule);
+    assert.ok(index >= 0, rule);
+    assert.equal(lines[index + 1].trim(), 'X-Robots-Tag: noindex', rule);
+    assert.equal(isPathOnly(rule), false, rule);
+    assert.notEqual(rule, '/*');
+    assert.notEqual(rule, '/api/*');
+  }
+  const shop = [
+    'https://habibicraftsco.com/',
+    'https://habibicraftsco.com/shop.html',
+    'https://habibicraftsco.com/mugs.html',
+    'https://www.habibicraftsco.com/',
+    'https://www.habibicraftsco.com/shop.html',
+    'https://www.habibicraftsco.com/product-ya-aini.html'
+  ];
+  for (const url of shop) {
+    assert.equal(rules.some((rule) => ruleMatchesUrl(rule, url)), false, url);
+  }
+  assert.equal(rules.some((rule) => ruleMatchesUrl(rule, 'https://api.habibicraftsco.com/')), true);
+  assert.equal(rules.some((rule) => ruleMatchesUrl(rule, 'https://habibi-crafts-api.pages.dev/shop.html')), true);
+  assert.equal(rules.some((rule) => ruleMatchesUrl(rule, 'https://abc.habibi-crafts-api.pages.dev/')), true);
+}
+
 describe('preview build', () => {
   it('leaves the committed site alone when HABIBI_PREVIEW is unset', () => {
     const before = read(join(root, 'site/public-config.js'));
     const out = execFileSync('python3', ['pipeline/prepare-preview.py'], {
       cwd: root,
       encoding: 'utf8',
-      env: { ...process.env, HABIBI_PREVIEW: '' }
+      env: { ...process.env, HABIBI_PREVIEW: '', CF_PAGES: '', CF_PAGES_BRANCH: '' }
     });
     assert.match(out, /Leaving site\/ unchanged/);
+    assert.equal(existsSync(join(root, 'site/_headers')), false);
     assert.equal(read(join(root, 'site/public-config.js')), before);
     assert.match(before, /CHECKOUT_ENABLED:\s*false/);
     assert.match(before, /HABIBI_CHECKOUT_ENABLED\s*=\s*false/);
+  });
+
+  it('writes host-scoped _headers into a Pages output and not into site/', () => {
+    assert.equal(existsSync(join(root, 'site/_headers')), false);
+    const outDir = mkdtempSync(join(tmpdir(), 'habibi-headers-'));
+    const out = execFileSync('python3', ['pipeline/prepare-preview.py', '--out', outDir], {
+      cwd: root,
+      encoding: 'utf8',
+      env: { ...process.env, HABIBI_PREVIEW: '', CF_PAGES: '1', CF_PAGES_BRANCH: 'main' }
+    });
+    assert.match(out, /Wrote host-scoped _headers/);
+    assertApiHeaders(read(join(outDir, '_headers')));
+    assert.equal(existsSync(join(root, 'site/_headers')), false);
   });
 
   it('builds a noindex preview that sells only the open launch set', () => {
@@ -58,7 +141,8 @@ describe('preview build', () => {
     assert.match(read(join(root, 'site/public-config.js')), /CHECKOUT_ENABLED:\s*false/);
 
     assert.match(read(join(outDir, 'robots.txt')), /Disallow: \//);
-    assert.match(read(join(outDir, '_headers')), /X-Robots-Tag: noindex, nofollow/);
+    assertApiHeaders(read(join(outDir, '_headers')));
+    assert.equal(existsSync(join(root, 'site/_headers')), false);
 
     const aboutSrc = read(join(root, 'site/about.html'));
     const aboutOut = read(join(outDir, 'about.html'));

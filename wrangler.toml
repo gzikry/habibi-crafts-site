@@ -14,8 +14,8 @@ CHECKOUT_ENABLED = "false"
 ADSENSE_ENABLED = "false"
 
 # Non-secret preview settings live here. Encrypted secrets stay in the
-# Cloudflare dashboard. APP_ORIGIN is required before a preview can take
-# payment. Set it to that preview's origin. There is no production fallback.
+# Cloudflare dashboard. APP_ORIGIN stays https://habibicraftsco.com and is
+# set there as a dashboard variable, not in this file.
 [env.preview.vars]
 HABIBI_PREVIEW = "1"
 CHECKOUT_ENABLED = "true"

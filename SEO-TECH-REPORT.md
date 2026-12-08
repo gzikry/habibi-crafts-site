@@ -23,7 +23,7 @@ This pass does **not** claim rankings or indexation. Google decides those.
 | Product schema | Present; Offer `OutOfStock` |
 | `terms.html` | 404; footer does not link it (left unlinked) |
 
-Porkbun Static Hosting does **not** honor `.htaccess`, Netlify `_headers`, or Cloudflare `_headers`. Those files would be published as public URLs on the `porkbun` branch, so they are **not** in `site/`.
+Porkbun Static Hosting publishes every file in `site/` and does **not** honor `.htaccess`, Netlify `_headers`, or Cloudflare `_headers`. `_headers` is not in `site/` for that reason. The Pages build writes a host-scoped `_headers` into the Pages output only.
 
 Global URL Rewrite (Porkbun SPA fallback) rewrites missing paths to a file with **200**. Do **not** point it at `index.html` or `404.html` — that creates soft 404s.
 
