@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import namedEntities from './named-entities.json' with { type: 'json' };
@@ -251,5 +251,33 @@ describe('FAQ structured data matches the visible answers', () => {
       }
     }
     assert.ok(seen > 0, 'expected at least one FAQPage');
+  });
+});
+
+function walkFiles(dir, acc = []) {
+  for (const name of readdirSync(dir)) {
+    if (name === 'node_modules' || name === '__pycache__') continue;
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) walkFiles(path, acc);
+    else acc.push(path);
+  }
+  return acc;
+}
+
+describe('shipping packages', () => {
+  it('does not say pieces in one order ship together', () => {
+    const banned = /ship together/i;
+    const files = [
+      ...walkFiles(site).filter((path) => /\.(html|js|mjs|json|xml)$/.test(path)),
+      ...walkFiles(join(root, 'pipeline')).filter((path) => path.endsWith('.py')),
+      join(root, 'scripts/build-storefront.py')
+    ];
+    for (const path of files) {
+      assert.equal(banned.test(readFileSync(path, 'utf8')), false, path);
+    }
+    const next = 'Multiple pieces in one order may arrive in separate packages.';
+    assert.ok(read('shipping.html').includes(next));
+    assert.ok(read('faq.html').includes(next));
+    assert.match(read('shipping.html'), /Free US shipping on orders \$39 and up\. \$6\.99 flat below that\./);
   });
 });
