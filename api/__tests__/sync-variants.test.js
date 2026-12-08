@@ -59,7 +59,7 @@ const EXPECTED = {
     L: [5649315541, 'habibi-tee-yalla-bye-natural-l'],
     XL: [5649315545, 'habibi-tee-yalla-bye-natural-xl']
   },
-  'teacher-of-tiny-humans': { default: [5649317995, 'habibi-tote-teacher-of-tiny-humans-us-oyster'] },
+  'teacher-of-tiny-humans': { default: [5649317995, 'habibi-tote-teacher-of-tiny-humans-us-oyster-oyster'] },
   'babys-first-christmas': {
     '3-6m': [5649314361, 'habibi-baby-babys-first-christmas-3-6m'],
     '6-12m': [5649314362, 'habibi-baby-babys-first-christmas-6-12m'],
