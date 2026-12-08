@@ -184,7 +184,7 @@ describe('commerce scaffold stays off and chrome is branded', () => {
       const inviteAt = meta.indexOf(line);
       assert.ok(noteAt >= 0 && inviteAt > noteAt, name);
     }
-    for (const name of ['product-khalas-habibi.html', 'product-halawa.html', 'product-starlight.html', 'product-garden-gate.html', 'about.html', 'mugs.html']) {
+    for (const name of ['product-dad-est-2027.html', 'product-khalas-habibi.html', 'product-halawa.html', 'product-starlight.html', 'product-garden-gate.html', 'about.html', 'mugs.html']) {
       assert.doesNotMatch(read(`site/${name}`), /Want a name on it/);
     }
     assert.match(read('site/styles.css'), /\.checkout-note a\{text-decoration:underline;text-underline-offset:3px\}/);

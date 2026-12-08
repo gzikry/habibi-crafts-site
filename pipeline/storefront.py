@@ -50,8 +50,19 @@ CATS = [
     ('stickers', 'stickers.html', 'stickers', 'Stickers',
      TYPE_DESC['stickers'] + '.', TYPE_DESC['stickers'] + '. {price}.', 'Sticker', 'stickers'),
     ('hats', 'hats.html', 'hats', 'Hats',
-     'Black dad hats.', 'Black dad hats, unstructured and adjustable, one size. {price}.', 'Dad hat', 'hats'),
+     'Dad hats.', 'Dad hats, unstructured and adjustable, one size. {price}.', 'Dad hat', 'hats'),
 ]
+
+# Wearables with no real worn photo. Their pages stay up and noindex, and they
+# stay out of every listing, until there is a real photo or a written waiver.
+UNLISTED_SLUGS = frozenset({
+    'cool-grandma',
+    'cookie-swap-club',
+    'yalla-bye',
+    'babys-first-christmas',
+    'dog-dad-hat',
+    'dog-mom-hat',
+})
 
 # Photos are black caps. One color until another is actually photographed.
 HAT_COLOR = {
@@ -242,6 +253,18 @@ def robots_content():
     return INDEX_ROBOTS
 
 
+def page_robots(product):
+    if preview_requested():
+        return 'noindex,nofollow'
+    if product.get('slug') in UNLISTED_SLUGS:
+        return 'noindex,follow'
+    return INDEX_ROBOTS
+
+
+def listed(catalog):
+    return [product for product in catalog if product.get('slug') not in UNLISTED_SLUGS]
+
+
 def offer_availability(p):
     state = 'InStock' if checkout_enabled() and for_sale(p) else 'OutOfStock'
     return f'https://schema.org/{state}'
@@ -318,7 +341,7 @@ def item_list(products):
 
 def art_alt(p):
     if p['category'] == 'hats':
-        return f"{p['name']}, black dad hat"
+        return f"{p['name']}, {HAT_COLOR[p['slug']].lower()} dad hat"
     return p['name']
 
 
@@ -443,8 +466,8 @@ def write_thin_pages(out_dir):
 def write_shop(out_dir, manifest=None):
     if manifest is None:
         manifest = load_manifest()
-    catalog = json.load(open(SITE / 'product-catalog.json'))
-    priced = prices(catalog)
+    catalog = listed(json.load(open(SITE / 'product-catalog.json')))
+    priced = prices(json.load(open(SITE / 'product-catalog.json')))
     desc = (
         f"Mugs {priced['mugs']}, tees {priced['tees']}, "
         f"totes {priced['totes']}, onesies {priced['baby']}, prints {priced['prints']}, "
@@ -605,7 +628,7 @@ def write_home(out_dir, manifest=None):
         {'@type': 'WebSite', '@id': f'{BASE}/#website', 'url': f'{BASE}/',
          'name': 'Habibi Crafts Co', 'publisher': {'@id': f'{BASE}/#store'},
          'inLanguage': 'en-US'},
-        {'@type': 'ItemList', 'name': 'Shop', 'itemListElement': item_list(products)['itemListElement']},
+        {'@type': 'ItemList', 'name': 'Shop', 'itemListElement': item_list(listed(products))['itemListElement']},
     ]}
     title = 'Habibi Crafts Co'
     desc = 'A husband-and-wife craft and gift shop in California. Mugs, tees, totes, onesies, prints, stickers, and dad hats, made after you order.'
@@ -650,7 +673,7 @@ def write_home(out_dir, manifest=None):
         gift_card('onesies.html', 'baby', src_for(by_slug['amoura']), 'Onesies', TYPE_DESC['baby']),
         gift_card('prints.html', 'prints', src_for(by_slug['beit-el-hobb']), 'Prints', TYPE_DESC['prints']),
         gift_card('stickers.html', 'stickers', mockup('leaf-season-sticker'), 'Stickers', TYPE_DESC['stickers']),
-        gift_card('hats.html', 'hats', mockup('leaf-season-hat'), 'Hats', 'Unstructured dad hat, black, one size'),
+        gift_card('hats.html', 'hats', mockup('leaf-season-hat'), 'Hats', 'Dad hats'),
     ])
     curated = '\n'.join([
         collection_tile(
@@ -831,7 +854,8 @@ def viewer_for(p, frames):
 
 def related(catalog, p):
     kind = p['category']
-    others = [item for item in catalog if item['category'] == kind and item['slug'] != p['slug']][:3]
+    others = [item for item in catalog if item['category'] == kind and item['slug'] != p['slug']
+              and item['slug'] not in UNLISTED_SLUGS][:3]
     if not others:
         return ''
     label, word, filename = next((row[3], row[7], row[1]) for row in CATS if row[0] == kind)
@@ -912,7 +936,7 @@ def write_products(out_dir, manifest=None):
             note = orders_copy(False, short=True)
         charge = f'<p class="checkout-note">{note}</p>' if note else ''
         personalize = ''
-        if kind == 'mugs':
+        if kind == 'mugs' and p['slug'] != 'dad-est-2027':
             personalize = EMAIL_US
         elif checkout_enabled() and not selling and kind in ('totes', 'stickers'):
             personalize = WANT_ONE
@@ -931,7 +955,7 @@ def write_products(out_dir, manifest=None):
 <meta name="theme-color" content="#7d2e21">
 <title>{esc(p['name'])} | Habibi Crafts Co</title>
 <meta name="description" content="{esc(desc)}">
-<meta name="robots" content="{robots_content()}">
+<meta name="robots" content="{page_robots(p)}">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="Habibi Crafts Co">
@@ -1274,6 +1298,8 @@ def write_sitemap(out_dir):
         loc = f'{BASE}/{route}'
         urls.append(sitemap_entry(loc, known.get(loc, today), freq, prio))
     for p in catalog:
+        if p['slug'] in UNLISTED_SLUGS:
+            continue
         name = f"product-{p['slug']}.html"
         if not (SITE / name).exists():
             continue
