@@ -35,7 +35,7 @@ Put these in **hosting secrets**, not in the repo. Template: `.env.example`.
 | `ADSENSE_ENABLED` | `false` | Not a secret. `wrangler.toml`. Must stay false until AdSense is approved **and** George says ads are on |
 | `CHECKOUT_ENABLED` | `false` | Not a secret. `wrangler.toml` and `site/public-config.js`. UI and `/api/checkout` stay disabled |
 | `window.HABIBI_CHECKOUT_ENABLED` | `false` | Browser alias in `site/public-config.js`; must stay false with `CHECKOUT_ENABLED` |
-| `APP_ORIGIN` | `https://habibicraftsco.com` | Not a secret. `wrangler.toml`. Stripe redirects + CORS |
+| `APP_ORIGIN` | `https://habibicraftsco.com` | Not a secret. Dashboard variable, not `wrangler.toml`. Stays the shop origin. Stripe redirects + CORS |
 
 Browser flags (not secrets) live in `site/public-config.js` and also default off. Flip that file and the matching non-secret values in `wrangler.toml` together when going live. Secrets stay in Cloudflare's secret store for the Pages project `habibi-crafts-api`.
 
@@ -45,7 +45,7 @@ GitHub Pages cannot run Stripe webhooks. Use **Cloudflare Pages** against this s
 
 1. In Cloudflare: Workers & Pages → Create → Pages → Connect to Git → `gzikry/habibi-crafts-site`.
 2. Build output directory: `site`. Functions come from `/functions` (`wrangler.toml`).
-3. Add only the secrets from the table above to the host: the Stripe keys and the Printful token. `CHECKOUT_ENABLED`, `ADSENSE_ENABLED`, `PRINTFUL_STORE_ID`, `PRINTFUL_CONFIRM_ORDERS`, and `APP_ORIGIN` are already non-secret values in `wrangler.toml`. Do not put those in the host secret list.
+3. Add only the secrets from the table above to the host: the Stripe keys and the Printful token. `CHECKOUT_ENABLED`, `ADSENSE_ENABLED`, `PRINTFUL_STORE_ID`, and `PRINTFUL_CONFIRM_ORDERS` are already non-secret values in `wrangler.toml`. Set `APP_ORIGIN` in the dashboard to `https://habibicraftsco.com`. Do not put those in the host secret list.
 4. After the first deploy, note the `*.pages.dev` URL.
 5. Optional: CNAME `api.habibicraftsco.com` to that Pages project (Porkbun DNS). Then set `site/public-config.js` → `CHECKOUT_API_BASE` to `https://api.habibicraftsco.com` when checkout is actually turned on.
 6. In Stripe (test mode): Developers → Webhooks → Add endpoint  

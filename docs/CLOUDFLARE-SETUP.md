@@ -34,9 +34,9 @@ On the setup screen:
 
 The project is `habibi-crafts-api`. Production branch `main`, framework preset **None**, build command `python3 pipeline/prepare-preview.py`, output directory `site`.
 
-The build command does nothing on a production build of `main`. A preview build is any Cloudflare build whose `CF_PAGES_BRANCH` is not `main`, and any build with `HABIBI_PREVIEW=1`. Those builds noindex the pages.
+On a production build of `main`, the command does not rebuild the shop. When Cloudflare sets `CF_PAGES=1`, it writes `_headers` into the Pages output only. That file is not in the git `site/` directory. A preview build is any Cloudflare build whose `CF_PAGES_BRANCH` is not `main`, and any build with `HABIBI_PREVIEW=1`. Those builds noindex the pages and write the same `_headers`.
 
-`site/_headers` sends `X-Robots-Tag: noindex` for every path on this Pages project. The rule is `/*`, so it covers `habibi-crafts-api.pages.dev`, any `*.pages.dev` host for this project, and `api.habibicraftsco.com` after that domain is attached. The public shop is Porkbun static hosting. Porkbun does not read `_headers`, so habibicraftsco.com does not get that header. A preview build still writes `noindex, nofollow` into that file.
+The rules are `https://api.habibicraftsco.com/*`, `https://:project.pages.dev/*`, and `https://:version.:project.pages.dev/*`, each with `X-Robots-Tag: noindex`. There is no `/*` rule, so `habibicraftsco.com` and `www` are not matched. Porkbun publishes every file in `site/`, which is why `_headers` stays out of that directory. The public shop is Porkbun static hosting.
 
 `functions/api` is the Pages Functions directory. You do not copy those files by hand.
 
@@ -50,13 +50,9 @@ The build command does nothing on a production build of `main`. A preview build 
 
 Non-secret preview values live in `wrangler.toml` under `[env.preview.vars]`. The dashboard does not replace those file values. `APP_ORIGIN` is required. Until you set it, a preview API call fails closed and does not send Stripe or CORS at habibicraftsco.com.
 
-`APP_ORIGIN` stays `https://habibicraftsco.com`. Do not set it to the API host. That host is `api.habibicraftsco.com` or a `pages.dev` URL for `habibi-crafts-api`. Stripe return URLs and CORS use the shop origin, not the API host.
+`APP_ORIGIN` stays `https://habibicraftsco.com`. Set it as a dashboard variable under **Settings**, then **Variables and Secrets**. Do not put it in `wrangler.toml`. Do not set it to the API host. That host is `api.habibicraftsco.com` or a `pages.dev` URL for `habibi-crafts-api`. Stripe return URLs and CORS use the shop origin, not the API host.
 
-1. Open `wrangler.toml`.
-2. Under `[env.preview.vars]`, set `APP_ORIGIN` to `https://habibicraftsco.com`, with no trailing slash.
-3. Commit that line and push the preview branch so the next build picks it up.
-
-`CHECKOUT_API_BASE` can stay empty. The preview build fills the browser config from `CF_PAGES_URL`, which exists only while the build is running.
+`CHECKOUT_API_BASE` can stay empty. An empty value stays empty. The preview build does not copy `CF_PAGES_URL` into it. The browser then uses its own origin.
 
 ## Add the secrets
 
