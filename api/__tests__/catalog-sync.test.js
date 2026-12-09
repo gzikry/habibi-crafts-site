@@ -24,7 +24,7 @@ from pathlib import Path
 os.environ['PRINTFUL_API_TOKEN'] = 'stub'
 import urllib.request
 
-CAT = {'mugs': 19, 'tees': 71, 'totes': 367, 'baby': 308, 'prints': 1}
+CAT = {'mugs': 19, 'tees': 71, 'totes': 367, 'baby': 308, 'prints': 1, 'hats': 206}
 
 def main():
     mode = sys.argv[1]

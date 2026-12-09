@@ -48,6 +48,19 @@ describe('launch set', () => {
     for (const slug of OPEN) assert.equal(saleOpen(slug), true, slug);
     for (const slug of HOLD_SLUGS) assert.equal(saleOpen(slug), false, slug);
     assert.equal(saleOpen('jiran'), false);
+    for (const slug of [
+      'dad-est-2027',
+      'cool-grandma',
+      'cookie-swap-club',
+      'yalla-bye',
+      'teacher-of-tiny-humans',
+      'babys-first-christmas',
+      'dog-dad-hat',
+      'dog-mom-hat'
+    ]) {
+      assert.equal(saleOpen(slug), false, slug);
+      assert.equal(LAUNCH_SLUGS.includes(slug), false, slug);
+    }
     assert.equal(saleOpen('sit-el-kul'), false);
     assert.equal(saleOpen(''), false);
     assert.equal(saleOpen(' ya-aini'), false);

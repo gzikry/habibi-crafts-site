@@ -375,4 +375,24 @@
       <image:title>Leaf Season | Habibi Crafts Co</image:title>
     </image:image>
   </url>
+  <url>
+    <loc>https://habibicraftsco.com/product-dad-est-2027.html</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://habibicraftsco.com/assets/mockups/dad-est-2027.png</image:loc>
+      <image:title>Dad Est. 2027 Mug | Habibi Crafts Co</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://habibicraftsco.com/product-teacher-of-tiny-humans.html</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://habibicraftsco.com/assets/mockups/teacher-of-tiny-humans.png</image:loc>
+      <image:title>Teacher of Tiny Humans Tote | Habibi Crafts Co</image:title>
+    </image:image>
+  </url>
 </urlset>

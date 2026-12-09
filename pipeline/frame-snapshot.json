@@ -257,7 +257,15 @@
         "label": "back view",
         "v": "19"
       }
-    ]
+    ],
+    "dad-est-2027": [],
+    "cool-grandma": [],
+    "cookie-swap-club": [],
+    "yalla-bye": [],
+    "teacher-of-tiny-humans": [],
+    "babys-first-christmas": [],
+    "dog-dad-hat": [],
+    "dog-mom-hat": []
   },
   "posters": {
     "beit-el-hobb": {
@@ -299,6 +307,14 @@
     "ya-aini": "15",
     "ya-dunia": "15",
     "ya-habayeb": "9",
-    "ya-teta": "9"
+    "ya-teta": "9",
+    "dad-est-2027": "1",
+    "cool-grandma": "1",
+    "cookie-swap-club": "1",
+    "yalla-bye": "1",
+    "teacher-of-tiny-humans": "1",
+    "babys-first-christmas": "1",
+    "dog-dad-hat": "1",
+    "dog-mom-hat": "1"
   }
 }

@@ -33,12 +33,25 @@ describe('launch prices', () => {
     const api = JSON.parse(read('api/catalog.json'));
     const site = JSON.parse(read('site/product-catalog.json'));
     const bySlug = Object.fromEntries(site.map((entry) => [entry.slug, entry]));
+    const comingSoon = new Set([
+      'dad-est-2027',
+      'cool-grandma',
+      'cookie-swap-club',
+      'yalla-bye',
+      'teacher-of-tiny-humans',
+      'babys-first-christmas',
+      'dog-dad-hat',
+      'dog-mom-hat'
+    ]);
     for (const [slug, product] of Object.entries(api.products)) {
-      assert.equal(bySlug[slug].purchasable, true, slug);
+      if (!comingSoon.has(slug)) assert.equal(bySlug[slug].purchasable, true, slug);
       assert.equal(bySlug[slug].price, product.price, slug);
+      if (comingSoon.has(slug)) assert.equal(bySlug[slug].purchasable, false, slug);
     }
     for (const entry of site) {
-      if (!entry.purchasable) assert.equal(api.products[entry.slug], undefined, entry.slug);
+      if (!entry.purchasable && !comingSoon.has(entry.slug)) {
+        assert.equal(api.products[entry.slug], undefined, entry.slug);
+      }
     }
     assert.equal(api.products['ya-aini'].price, 1499);
     assert.equal(api.products['khalas-habibi'].price, 2499);

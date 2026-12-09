@@ -26,7 +26,15 @@ const LIVE_SYNC_IDS = {
   'dar-el-hawa': 462540368,
   'habibi-crafts-hat': 473281911,
   'make-something-hat': 473281912,
-  'leaf-season-hat': 473281913
+  'leaf-season-hat': 473281913,
+  'dad-est-2027': 495532359,
+  'cool-grandma': 495531925,
+  'cookie-swap-club': 495531250,
+  'yalla-bye': 495531598,
+  'teacher-of-tiny-humans': 495532801,
+  'babys-first-christmas': 495530909,
+  'dog-dad-hat': 501755488,
+  'dog-mom-hat': 501755546
 };
 
 describe('catalog contract', () => {

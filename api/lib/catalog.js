@@ -49,7 +49,15 @@ export const LIVE_SLUGS = [
   'dar-el-hawa',
   'habibi-crafts-hat',
   'make-something-hat',
-  'leaf-season-hat'
+  'leaf-season-hat',
+  'dad-est-2027',
+  'cool-grandma',
+  'cookie-swap-club',
+  'yalla-bye',
+  'teacher-of-tiny-humans',
+  'babys-first-christmas',
+  'dog-dad-hat',
+  'dog-mom-hat'
 ];
 
 export function resolveVariant(product, size) {

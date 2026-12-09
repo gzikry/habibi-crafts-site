@@ -178,14 +178,17 @@ describe('storefront copy does not regress the live-site review', () => {
   });
 
   it('keeps the hat fit line on the hats intro only', () => {
-    const line = 'Black dad hats, unstructured and adjustable, one size.';
+    const line = 'Dad hats, unstructured and adjustable, one size.';
     const hats = read('hats.html');
     assert.equal(hats.split(line).length - 1, 1);
-    assert.match(hats, /<p class="lede">Black dad hats, unstructured and adjustable, one size\. \$29\.99\.<\/p>/);
+    assert.match(hats, /<p class="lede">Dad hats, unstructured and adjustable, one size\. \$29\.99\.<\/p>/);
     assert.equal(hats.includes('Black. Unstructured dad hat, one size adjustable.'), false);
     assert.doesNotMatch(hats, /<meta[^>]+Black dad hats, unstructured/);
     assert.equal(read('shop.html').includes(line), false);
-    assert.match(read('shop.html'), /id="hats-heading">Hats<\/h2><p>Black dad hats\.<\/p>/);
+    assert.match(read('shop.html'), /id="hats-heading">Hats<\/h2><p>Dad hats\.<\/p>/);
+    assert.equal(read('index.html').includes('Unstructured dad hat, black, one size'), false);
+    assert.match(read('index.html'), /<h3>Hats<\/h3><p>Dad hats<\/p>/);
+    assert.equal(read('faq.html').includes('the ones in the shop are black'), false);
   });
 
   it('does not repeat a product on the home page', () => {

@@ -455,6 +455,236 @@
           "sync_variant_id": 5506375455
         }
       }
+    },
+    "dad-est-2027": {
+      "external_id": "habibi-mug-dad-est-2027",
+      "sync_product_id": 495532359,
+      "printful_product_id": 495532359,
+      "type": "mug",
+      "name": "Dad Est. 2027 Mug",
+      "price": 1499,
+      "default_variant": "default",
+      "attributes": {
+        "capacity": "11 oz",
+        "finish": "white glossy"
+      },
+      "variants": {
+        "default": {
+          "external_variant_id": "habibi-mug-dad-est-2027-11oz-11oz",
+          "catalog_variant_id": 1320,
+          "sync_variant_id": 5649317094
+        }
+      }
+    },
+    "cool-grandma": {
+      "external_id": "habibi-tee-cool-grandma",
+      "sync_product_id": 495531925,
+      "printful_product_id": 495531925,
+      "catalog_product_id": 71,
+      "type": "tee",
+      "name": "The Cool Grandma Tee",
+      "price": 2499,
+      "default_variant": "M",
+      "attributes": {
+        "fit": "unisex",
+        "color": "Natural",
+        "sizes": "S-XL"
+      },
+      "variants": {
+        "S": {
+          "external_variant_id": "habibi-tee-cool-grandma-natural-s",
+          "catalog_variant_id": 14682,
+          "sync_variant_id": 5649316053
+        },
+        "M": {
+          "external_variant_id": "habibi-tee-cool-grandma-natural-m",
+          "catalog_variant_id": 14683,
+          "sync_variant_id": 5649316055
+        },
+        "L": {
+          "external_variant_id": "habibi-tee-cool-grandma-natural-l",
+          "catalog_variant_id": 14684,
+          "sync_variant_id": 5649316056
+        },
+        "XL": {
+          "external_variant_id": "habibi-tee-cool-grandma-natural-xl",
+          "catalog_variant_id": 14685,
+          "sync_variant_id": 5649316057
+        }
+      }
+    },
+    "cookie-swap-club": {
+      "external_id": "habibi-tee-cookie-swap-club",
+      "sync_product_id": 495531250,
+      "printful_product_id": 495531250,
+      "catalog_product_id": 71,
+      "type": "tee",
+      "name": "Cookie Swap Club Christmas Tee",
+      "price": 2499,
+      "default_variant": "M",
+      "attributes": {
+        "fit": "unisex",
+        "color": "Natural",
+        "sizes": "S-XL"
+      },
+      "variants": {
+        "S": {
+          "external_variant_id": "habibi-tee-cookie-swap-club-natural-s",
+          "catalog_variant_id": 14682,
+          "sync_variant_id": 5681420643
+        },
+        "M": {
+          "external_variant_id": "habibi-tee-cookie-swap-club-natural-m",
+          "catalog_variant_id": 14683,
+          "sync_variant_id": 5681420648
+        },
+        "L": {
+          "external_variant_id": "habibi-tee-cookie-swap-club-natural-l",
+          "catalog_variant_id": 14684,
+          "sync_variant_id": 5681420653
+        },
+        "XL": {
+          "external_variant_id": "habibi-tee-cookie-swap-club-natural-xl",
+          "catalog_variant_id": 14685,
+          "sync_variant_id": 5681420657
+        }
+      }
+    },
+    "yalla-bye": {
+      "external_id": "habibi-tee-yalla-bye",
+      "sync_product_id": 495531598,
+      "printful_product_id": 495531598,
+      "catalog_product_id": 71,
+      "type": "tee",
+      "name": "Yalla Bye Tee",
+      "price": 2499,
+      "default_variant": "M",
+      "attributes": {
+        "fit": "unisex",
+        "color": "Natural",
+        "sizes": "S-XL"
+      },
+      "variants": {
+        "S": {
+          "external_variant_id": "habibi-tee-yalla-bye-natural-s",
+          "catalog_variant_id": 14682,
+          "sync_variant_id": 5649315538
+        },
+        "M": {
+          "external_variant_id": "habibi-tee-yalla-bye-natural-m",
+          "catalog_variant_id": 14683,
+          "sync_variant_id": 5649315539
+        },
+        "L": {
+          "external_variant_id": "habibi-tee-yalla-bye-natural-l",
+          "catalog_variant_id": 14684,
+          "sync_variant_id": 5649315541
+        },
+        "XL": {
+          "external_variant_id": "habibi-tee-yalla-bye-natural-xl",
+          "catalog_variant_id": 14685,
+          "sync_variant_id": 5649315545
+        }
+      }
+    },
+    "teacher-of-tiny-humans": {
+      "external_id": "habibi-tote-teacher-of-tiny-humans-us",
+      "sync_product_id": 495532801,
+      "printful_product_id": 495532801,
+      "catalog_product_id": 367,
+      "type": "tote",
+      "name": "Teacher of Tiny Humans Tote",
+      "price": 3199,
+      "default_variant": "default",
+      "attributes": {
+        "material": "organic cotton",
+        "color": "Oyster",
+        "size": "one size"
+      },
+      "variants": {
+        "default": {
+          "external_variant_id": "habibi-tote-teacher-of-tiny-humans-us-oyster-oyster",
+          "catalog_variant_id": 10458,
+          "sync_variant_id": 5649317995
+        }
+      }
+    },
+    "babys-first-christmas": {
+      "external_id": "habibi-onesie-babys-first-christmas",
+      "sync_product_id": 495530909,
+      "printful_product_id": 495530909,
+      "catalog_product_id": 308,
+      "type": "onesie",
+      "name": "Baby's First Christmas Onesie",
+      "price": 2799,
+      "default_variant": "6-12m",
+      "attributes": {
+        "color": "white",
+        "sizes": "3-6m, 6-12m, 12-18m"
+      },
+      "variants": {
+        "3-6m": {
+          "external_variant_id": "habibi-baby-babys-first-christmas-3-6m",
+          "catalog_variant_id": 9438,
+          "sync_variant_id": 5649314361
+        },
+        "6-12m": {
+          "external_variant_id": "habibi-baby-babys-first-christmas-6-12m",
+          "catalog_variant_id": 9439,
+          "sync_variant_id": 5649314362
+        },
+        "12-18m": {
+          "external_variant_id": "habibi-baby-babys-first-christmas-12-18m",
+          "catalog_variant_id": 9440,
+          "sync_variant_id": 5649314364
+        }
+      }
+    },
+    "dog-dad-hat": {
+      "external_id": "habibi-hat-dog-dad",
+      "sync_product_id": 501755488,
+      "printful_product_id": 501755488,
+      "catalog_product_id": 206,
+      "type": "hat",
+      "name": "Dog Dad Hat",
+      "price": 2999,
+      "default_variant": "default",
+      "attributes": {
+        "style": "unstructured dad hat",
+        "color": "Stone",
+        "size": "one size, adjustable",
+        "decoration": "embroidery"
+      },
+      "variants": {
+        "default": {
+          "external_variant_id": "habibi-hat-dog-dad-stone",
+          "catalog_variant_id": 7859,
+          "sync_variant_id": 5681420881
+        }
+      }
+    },
+    "dog-mom-hat": {
+      "external_id": "habibi-hat-dog-mom",
+      "sync_product_id": 501755546,
+      "printful_product_id": 501755546,
+      "catalog_product_id": 206,
+      "type": "hat",
+      "name": "Dog Mom Hat",
+      "price": 2999,
+      "default_variant": "default",
+      "attributes": {
+        "style": "unstructured dad hat",
+        "color": "Stone",
+        "size": "one size, adjustable",
+        "decoration": "embroidery"
+      },
+      "variants": {
+        "default": {
+          "external_variant_id": "habibi-hat-dog-mom-stone",
+          "catalog_variant_id": 7859,
+          "sync_variant_id": 5681420989
+        }
+      }
     }
   }
 }

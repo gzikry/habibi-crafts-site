@@ -99,7 +99,15 @@ describe('curated collections', () => {
   });
 
   it('filters the shop by live type counts', () => {
-    const catalog = JSON.parse(read('site/product-catalog.json'));
+    const hidden = new Set([
+      'cool-grandma',
+      'cookie-swap-club',
+      'yalla-bye',
+      'babys-first-christmas',
+      'dog-dad-hat',
+      'dog-mom-hat',
+    ]);
+    const catalog = JSON.parse(read('site/product-catalog.json')).filter((product) => !hidden.has(product.slug));
     const counts = {};
     for (const product of catalog) counts[product.category] = (counts[product.category] || 0) + 1;
     const shop = read('site/shop.html');

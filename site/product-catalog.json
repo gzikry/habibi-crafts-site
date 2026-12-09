@@ -277,5 +277,93 @@
     "description": "Leaf Season dad hat: black, unstructured, one size adjustable, embroidered after you order.",
     "purchasable": true,
     "closed_purchasable": true
+  },
+  {
+    "slug": "dad-est-2027",
+    "name": "Dad Est. 2027 Mug",
+    "category": "mugs",
+    "price": 1499,
+    "printful_id": 495532359,
+    "subtitle": "11 oz mug.",
+    "description": "New dad, new year. \"Dad EST. 2027\" in maroon with a terracotta heart, printed on both sides, a gift for a first-time dad or a baby announcement. Ceramic white glossy mug, 11 oz (3.8\u2033 tall, 3.2\u2033 diameter). Dishwasher and microwave safe.",
+    "purchasable": false,
+    "closed_purchasable": false
+  },
+  {
+    "slug": "cool-grandma",
+    "name": "The Cool Grandma Tee",
+    "category": "tees",
+    "price": 2499,
+    "printful_id": 495531925,
+    "subtitle": "Unisex cotton tee.",
+    "description": "Grandma, you've earned it. \"I'm the COOL GRANDMA\" in bold maroon type with a terracotta underline, on a soft natural tee. Bella + Canvas 3001: 100% combed and ring-spun cotton, 4.2 oz/yd\u00b2, pre-shrunk, side-seamed. The fabric is slightly sheer in lighter colors like Natural.",
+    "purchasable": false,
+    "closed_purchasable": false
+  },
+  {
+    "slug": "cookie-swap-club",
+    "name": "Cookie Swap Club Christmas Tee",
+    "category": "tees",
+    "price": 2499,
+    "printful_id": 495531250,
+    "subtitle": "Unisex cotton tee.",
+    "description": "The shirt for the holiday baker. A caramel cookie with a little nibble taken out of it, ringed by \"COOKIE SWAP CLUB\" in maroon, on a soft natural tee. Bella + Canvas 3001: 100% combed and ring-spun cotton, 4.2 oz/yd\u00b2, pre-shrunk, side-seamed. The fabric is slightly sheer in lighter colors like Natural.",
+    "purchasable": false,
+    "closed_purchasable": false
+  },
+  {
+    "slug": "yalla-bye",
+    "name": "Yalla Bye Tee",
+    "category": "tees",
+    "price": 2499,
+    "printful_id": 495531598,
+    "subtitle": "Unisex cotton tee.",
+    "description": "For the person who says \"ok, bye!\" and means it. \"Yalla Bye\" in a retro maroon script with a terracotta swoosh, printed on a soft natural-colored tee. Bella + Canvas 3001: 100% combed and ring-spun cotton, 4.2 oz/yd\u00b2, pre-shrunk, side-seamed. The fabric is slightly sheer in lighter colors like Natural.",
+    "purchasable": false,
+    "closed_purchasable": false
+  },
+  {
+    "slug": "teacher-of-tiny-humans",
+    "name": "Teacher of Tiny Humans Tote",
+    "category": "totes",
+    "price": 3199,
+    "printful_id": 495532801,
+    "subtitle": "Cotton tote.",
+    "description": "The tote for the teacher of tiny humans. \"TEACHER of TINY HUMANS\" in maroon, with a terracotta pencil, printed on an Oyster organic cotton bag with room for books, supplies and groceries. 100% certified organic cotton twill, 8 oz/yd\u00b2. 16\u2033 \u00d7 14\u00bd\u2033 \u00d7 5\u2033, 30 lb limit, 1\u2033 dual straps.",
+    "purchasable": false,
+    "closed_purchasable": false
+  },
+  {
+    "slug": "babys-first-christmas",
+    "name": "Baby's First Christmas Onesie",
+    "category": "baby",
+    "price": 2799,
+    "printful_id": 495530909,
+    "subtitle": "Baby onesie.",
+    "description": "Baby's first Christmas deserves something to keep. Holly in green, maroon berries, and \"Baby's First CHRISTMAS 2026\" in maroon on a soft white cotton one piece, made to order. 100% ring-spun combed cotton, envelope neckline, three-snap leg closure. Sizes 3-6m, 6-12m, 12-18m.",
+    "purchasable": false,
+    "closed_purchasable": false
+  },
+  {
+    "slug": "dog-dad-hat",
+    "name": "Dog Dad Hat",
+    "category": "hats",
+    "price": 2999,
+    "printful_id": 501755488,
+    "subtitle": "Unstructured dad hat.",
+    "description": "For the dog dad. A paw print in orange and \"DOG DAD\" in maroon thread, embroidered on a Stone dad cap. Unstructured classic dad cap, Stone, one size, flat embroidery on the front. Adjustable strap.",
+    "purchasable": false,
+    "closed_purchasable": false
+  },
+  {
+    "slug": "dog-mom-hat",
+    "name": "Dog Mom Hat",
+    "category": "hats",
+    "price": 2999,
+    "printful_id": 501755546,
+    "subtitle": "Unstructured dad hat.",
+    "description": "For the dog mom. A paw print in orange and \"DOG MOM\" in maroon thread, embroidered on a Stone dad cap. Unstructured classic dad cap, Stone, one size, flat embroidery on the front. Adjustable strap.",
+    "purchasable": false,
+    "closed_purchasable": false
   }
 ]

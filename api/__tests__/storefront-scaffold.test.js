@@ -55,9 +55,14 @@ describe('commerce scaffold stays off and chrome is branded', () => {
   it('hat PDPs render Add to bag like other one-size products', () => {
     const catalog = JSON.parse(read('site/product-catalog.json'));
     const hats = catalog.filter((product) => product.category === 'hats');
-    assert.equal(hats.length, 3);
+    const comingSoon = new Set(['dog-dad-hat', 'dog-mom-hat']);
+    assert.equal(hats.length, 5);
     for (const product of hats) {
       const html = read(`site/product-${product.slug}.html`);
+      if (comingSoon.has(product.slug)) {
+        assert.doesNotMatch(html, /data-add-bag/, product.slug);
+        continue;
+      }
       assert.match(html, new RegExp(`data-add-bag[^>]*data-product-slug="${product.slug}"`), product.slug);
       assert.match(html, /We're not taking orders yet\. You can still add things to your bag\./, product.slug);
       assert.doesNotMatch(html, /data-size-picker/, product.slug);
@@ -179,7 +184,7 @@ describe('commerce scaffold stays off and chrome is branded', () => {
       const inviteAt = meta.indexOf(line);
       assert.ok(noteAt >= 0 && inviteAt > noteAt, name);
     }
-    for (const name of ['product-khalas-habibi.html', 'product-halawa.html', 'product-starlight.html', 'product-garden-gate.html', 'about.html', 'mugs.html']) {
+    for (const name of ['product-dad-est-2027.html', 'product-khalas-habibi.html', 'product-halawa.html', 'product-starlight.html', 'product-garden-gate.html', 'about.html', 'mugs.html']) {
       assert.doesNotMatch(read(`site/${name}`), /Want a name on it/);
     }
     assert.match(read('site/styles.css'), /\.checkout-note a\{text-decoration:underline;text-underline-offset:3px\}/);

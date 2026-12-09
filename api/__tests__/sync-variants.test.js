@@ -39,7 +39,34 @@ const EXPECTED = {
   'dar-el-hawa': { default: [5471977627, 'habibi-poster-dar-el-hawa-12x16'] },
   'habibi-crafts-hat': { default: [5506375453, 'habibi-hat-habibi-crafts-black'] },
   'make-something-hat': { default: [5506375454, 'habibi-hat-make-something-black'] },
-  'leaf-season-hat': { default: [5506375455, 'habibi-hat-leaf-season-black'] }
+  'leaf-season-hat': { default: [5506375455, 'habibi-hat-leaf-season-black'] },
+  'dad-est-2027': { default: [5649317094, 'habibi-mug-dad-est-2027-11oz-11oz'] },
+  'cool-grandma': {
+    S: [5649316053, 'habibi-tee-cool-grandma-natural-s'],
+    M: [5649316055, 'habibi-tee-cool-grandma-natural-m'],
+    L: [5649316056, 'habibi-tee-cool-grandma-natural-l'],
+    XL: [5649316057, 'habibi-tee-cool-grandma-natural-xl']
+  },
+  'cookie-swap-club': {
+    S: [5681420643, 'habibi-tee-cookie-swap-club-natural-s'],
+    M: [5681420648, 'habibi-tee-cookie-swap-club-natural-m'],
+    L: [5681420653, 'habibi-tee-cookie-swap-club-natural-l'],
+    XL: [5681420657, 'habibi-tee-cookie-swap-club-natural-xl']
+  },
+  'yalla-bye': {
+    S: [5649315538, 'habibi-tee-yalla-bye-natural-s'],
+    M: [5649315539, 'habibi-tee-yalla-bye-natural-m'],
+    L: [5649315541, 'habibi-tee-yalla-bye-natural-l'],
+    XL: [5649315545, 'habibi-tee-yalla-bye-natural-xl']
+  },
+  'teacher-of-tiny-humans': { default: [5649317995, 'habibi-tote-teacher-of-tiny-humans-us-oyster-oyster'] },
+  'babys-first-christmas': {
+    '3-6m': [5649314361, 'habibi-baby-babys-first-christmas-3-6m'],
+    '6-12m': [5649314362, 'habibi-baby-babys-first-christmas-6-12m'],
+    '12-18m': [5649314364, 'habibi-baby-babys-first-christmas-12-18m']
+  },
+  'dog-dad-hat': { default: [5681420881, 'habibi-hat-dog-dad-stone'] },
+  'dog-mom-hat': { default: [5681420989, 'habibi-hat-dog-mom-stone'] }
 };
 
 describe('Printful sync variants', () => {
