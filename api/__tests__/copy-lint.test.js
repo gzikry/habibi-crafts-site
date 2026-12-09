@@ -296,3 +296,12 @@ describe('shipping packages', () => {
     assert.match(read('shipping.html'), /Free US shipping on orders \$39 and up\. \$6\.99 flat below that\./);
   });
 });
+
+describe('stale urls file', () => {
+  it('is an empty object so a publish can overwrite the old copy', () => {
+    const raw = readFileSync(join(root, 'site/assets/_urls.json'), 'utf8');
+    assert.equal(raw, '{}\n');
+    assert.deepEqual(JSON.parse(raw), {});
+    assert.equal(readFileSync(join(root, 'site/sitemap.xml'), 'utf8').includes('_urls.json'), false);
+  });
+});
