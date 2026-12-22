@@ -1,6 +1,6 @@
-# Habibi Crafts Co — Storefront
+# Habibi Crafts Co
 
-Static storefront for a husband-and-wife shop in California.
+Source for habibicraftsco.com, the website of Habibi Crafts Co, a husband-and-wife craft and gift shop in California. The shop makes print-on-demand mugs, tees, tote bags, baby onesies, art prints, stickers and dad hats, with Middle Eastern designs alongside other crafts and gifts. Each piece is made after an order and ships within the US. The only official website is https://habibicraftsco.com.
 
 **Status:** Multi-page storefront deployed from `main`. Google Analytics 4 is on with measurement ID G-JB4HYEKKWY, loaded via analytics.js. Checkout, AdSense, and live ordering remain disabled.
 
