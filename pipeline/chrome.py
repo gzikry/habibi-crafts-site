@@ -7,7 +7,7 @@ BASE = 'https://habibicraftsco.com'
 # Per-file cache keys on the live pages. bag.js is an ES module, so the tag
 # is type=module. A deferred classic script cannot load it.
 SCRIPT_V = {
-    'styles.css': '40',
+    'styles.css': '41',
     'public-config.js': '12',
     'analytics.js': '17',
     'bag.js': '19',
