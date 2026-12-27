@@ -7,7 +7,7 @@ BASE = 'https://habibicraftsco.com'
 # Per-file cache keys on the live pages. bag.js is an ES module, so the tag
 # is type=module. A deferred classic script cannot load it.
 SCRIPT_V = {
-    'styles.css': '39',
+    'styles.css': '40',
     'public-config.js': '12',
     'analytics.js': '17',
     'bag.js': '19',
@@ -124,6 +124,7 @@ def close_shop_html(html, page=''):
 
 
 SHIP_LINE = 'We print it after you order. It usually ships in 2 to 5 days.'
+SHIP_COST = 'Free US shipping on orders $39 and up. $6.99 flat below that.'
 
 THIN_PAGES = (
     ('sweatshirts.html', 'Sweatshirts'),
@@ -217,7 +218,6 @@ def nav(home=False, shop=False, collections=False, prefix=''):
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-menu" aria-label="Open menu"><span></span></button>
     </div>
     <div class="nav-links" id="primary-menu">
-      <a class="nav-mobile-only" href="{prefix}shop.html">Shop all</a>
       <details class="nav-shop">
         <summary{summary}>Shop</summary>
         <div class="nav-shop-menu">
@@ -309,11 +309,11 @@ FILTER_PILLS = (
     ('all', 'All', 'shop.html', 'all', '#main'),
     ('mugs', 'Mugs', 'mugs.html', 'mugs', '#mugs'),
     ('tees', 'Tees', 'tees.html', 'tees', '#tees'),
-    ('totes', 'Tote Bags', 'totes.html', 'totes', '#totes'),
+    ('totes', 'Totes', 'totes.html', 'totes', '#totes'),
     ('baby', 'Onesies', 'onesies.html', 'baby', '#baby'),
     ('prints', 'Prints', 'prints.html', 'prints', '#prints'),
     ('stickers', 'Stickers', 'stickers.html', 'stickers', '#stickers'),
-    ('hats', 'Embroidered Hats', 'hats.html', 'hats', '#hats'),
+    ('hats', 'Hats', 'hats.html', 'hats', '#hats'),
 )
 
 

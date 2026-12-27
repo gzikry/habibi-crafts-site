@@ -13,7 +13,7 @@ from datetime import date
 from pfangles import order as order_angles
 from root import angles_dir, cents_decimal, format_cents, repo_root, site_dir, without_retired_back
 from chrome import (
-    BASE, COMING_SOON, EMAIL_US, QUESTIONS_EMAIL, SHARE_IMAGE_ALT, SHIP_LINE, THIN_PAGES,
+    BASE, COMING_SOON, EMAIL_US, QUESTIONS_EMAIL, SHARE_IMAGE_ALT, SHIP_COST, SHIP_LINE, THIN_PAGES,
     WANT_ONE,
     close_shop_html, esc, filter_bars, icons, json_ld, open_shop_html, orders_copy, page_close, page_open,
     preview_requested, scripts, stylesheet, tracker_scripts,
@@ -988,6 +988,7 @@ def write_products(out_dir, manifest=None):
       <h1>{esc(p['name'])}</h1>
       <p class="product-subtitle">{esc(subtitle)}</p>
       <div class="product-price">{format_cents(p['price'])}</div>
+      <p class="product-shipping">{SHIP_COST}</p>
       {buy}
       <div class="detail-list">
         <h2>Details</h2>
@@ -1084,7 +1085,6 @@ def curated_card(p):
   <div class="product-copy">
     <div class="product-type">{type_name}</div>
     <div class="product-row"><h3>{esc(p['name'])}</h3><span class="price">{format_cents(p['price'])}</span></div>
-    <p class="status-line">In the collection</p>
   </div>
 </a>'''
 

@@ -49,7 +49,8 @@ describe('curated collections', () => {
       assert.equal(crumbs.itemListElement[0].name, 'Home');
       assert.equal(crumbs.itemListElement[1].name, 'Collections');
       assert.equal(crumbs.itemListElement[2].name, title);
-      assert.match(html, /In the collection/);
+      assert.match(html, /<h2 id="in-collection-heading">In the collection<\/h2>/);
+      assert.doesNotMatch(html, /<p class="status-line">In the collection<\/p>/);
       assert.match(html, /href="\/product-[a-z0-9-]+\.html"/);
       assert.doesNotMatch(html, /data-add-bag/);
       assert.doesNotMatch(html, /schema\.org\/InStock/);
@@ -115,11 +116,11 @@ describe('curated collections', () => {
       ['all', 'All', catalog.length],
       ['mugs', 'Mugs', counts.mugs],
       ['tees', 'Tees', counts.tees],
-      ['totes', 'Tote Bags', counts.totes],
+      ['totes', 'Totes', counts.totes],
       ['baby', 'Onesies', counts.baby],
       ['prints', 'Prints', counts.prints],
       ['stickers', 'Stickers', counts.stickers],
-      ['hats', 'Embroidered Hats', counts.hats],
+      ['hats', 'Hats', counts.hats],
     ];
     for (const [key, label, count] of pills) {
       assert.match(
